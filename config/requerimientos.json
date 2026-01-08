@@ -1,0 +1,9 @@
+{
+    "RE0011": {
+        "id": "RE0011",
+        "ambito": "0",
+        "action": "calendario",
+        "tituloPrincipal": "Módulo de Calendario",
+        "controlador" :"calendario"
+    }
+}
