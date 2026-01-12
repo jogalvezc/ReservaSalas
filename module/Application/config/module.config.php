@@ -7,6 +7,8 @@ namespace Application;
 use Laminas\Router\Http\Literal;
 use Laminas\Router\Http\Segment;
 use Laminas\ServiceManager\Factory\InvokableFactory;
+use Application\Controller\TestDbController;
+use Application\Controller\IndexController;
 
 return [
     'router' => [
@@ -31,11 +33,26 @@ return [
                     ],
                 ],
             ],
+            'test-db' => [
+                'type'    => Literal::class,
+                'options' => [
+                    'route'    => '/test-db',
+                    'defaults' => [
+                        'controller' => TestDbController::class,
+                        'action'     => 'index',
+                    ],
+                ],
+            ],
         ],
     ],
     'controllers' => [
         'factories' => [
             Controller\IndexController::class => InvokableFactory::class,
+            TestDbController::class => function ($container) {
+                return new TestDbController(
+                    $container->get(\Laminas\Db\Adapter\Adapter::class)
+                );
+            },
         ],
     ],
     'view_manager' => [
@@ -52,6 +69,9 @@ return [
         ],
         'template_path_stack' => [
             __DIR__ . '/../view',
+        ],
+        'strategies' => [
+            'ViewJsonStrategy',
         ],
     ],
 ];
