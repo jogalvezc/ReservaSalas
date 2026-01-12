@@ -6,105 +6,104 @@ use Laminas\Mvc\Application;
  * @var Laminas\View\Renderer\PhpRenderer $this
  */
 
+$this->headTitle('Página no encontrada');
 ?>
-<h1>A 404 error occurred</h1>
-<h2><?= $this->message ?></h2>
 
-<?php if (! empty($this->reason)) :
-    switch ($this->reason) {
-        case Application::ERROR_CONTROLLER_CANNOT_DISPATCH:
-            $reasonMessage = 'The requested controller was unable to dispatch the request.';
-            break;
-        case Application::ERROR_MIDDLEWARE_CANNOT_DISPATCH:
-            $reasonMessage = 'The requested middleware was unable to dispatch the request.';
-            break;
-        case Application::ERROR_CONTROLLER_NOT_FOUND:
-            $reasonMessage = 'The requested controller could not be mapped to an existing controller class.';
-            break;
-        case Application::ERROR_CONTROLLER_INVALID:
-            $reasonMessage = 'The requested controller was not dispatchable.';
-            break;
-        case Application::ERROR_ROUTER_NO_MATCH:
-            $reasonMessage = 'The requested URL could not be matched by routing.';
-            break;
-        default:
-            $reasonMessage = 'We cannot determine at this time why a 404 was generated.';
-            break;
-    }
-    ?>
-    <p><?= $reasonMessage ?></p>
-<?php endif ?>
-
-<?php if (! empty($this->controller)) : ?>
-<dl>
-    <dt>Controller:</dt>
-    <dd>
-        <?= $this->escapeHtml($this->controller) ?>
-        <?php
-        if (! empty($this->controller_class) && $this->controller_class != $this->controller) {
-            printf('(resolves to %s)', $this->escapeHtml($this->controller_class));
-        }
-        ?>
-    </dd>
-</dl>
-<?php endif ?>
-
-<?php if (! empty($this->display_exceptions)) : ?>
-    <?php if (isset($this->exception) && $this->exception instanceof \Throwable) : ?>
-<hr/>
-
-<h2>Additional information:</h2>
-<h3><?= get_class($this->exception) ?></h3>
-<dl>
-    <dt>File:</dt>
-    <dd>
-        <pre><?= $this->exception->getFile() ?>:<?= $this->exception->getLine() ?></pre>
-    </dd>
-    <dt>Message:</dt>
-    <dd>
-        <pre><?= $this->escapeHtml($this->exception->getMessage()) ?></pre>
-    </dd>
-    <dt>Stack trace:</dt>
-    <dd>
-        <pre><?= $this->escapeHtml($this->exception->getTraceAsString()) ?></pre>
-    </dd>
-</dl>
-
-        <?php if ($ex = $this->exception->getPrevious()) : ?>
-<hr/>
-
-<h2>Previous exceptions:</h2>
-<ul class="list-unstyled">
-            <?php $icount = 0 ?>
-            <?php while ($ex) : ?>
-    <li>
-        <h3><?= get_class($ex) ?></h3>
-        <dl>
-            <dt>File:</dt>
-            <dd>
-                <pre><?= $ex->getFile() ?>:<?= $ex->getLine() ?></pre>
-            </dd>
-            <dt>Message:</dt>
-            <dd>
-                <pre><?= $this->escapeHtml($ex->getMessage()) ?></pre>
-            </dd>
-            <dt>Stack trace:</dt>
-            <dd>
-                <pre><?= $this->escapeHtml($ex->getTraceAsString()) ?></pre>
-            </dd>
-        </dl>
-    </li>
-                <?php
-                $ex = $ex->getPrevious();
-                if (++$icount >= 50) {
-                    echo '<li>There may be more exceptions, but we do not have enough memory to process it.</li>';
-                    break;
-                }
-                ?>
-            <?php endwhile ?>
-</ul>
-        <?php endif ?>
-    <?php else : ?>
-<h3>No Exception available</h3>
-    <?php endif ?>
-<?php endif ?>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-soft text-center">
+                <div class="card-body py-5">
+                    <!-- Error Icon -->
+                    <div class="error-icon mb-4">
+                        <i class="bi bi-exclamation-triangle text-warning" style="font-size: 5rem;"></i>
+                    </div>
+                    
+                    <!-- Error Code -->
+                    <h1 class="display-1 fw-bold text-muted mb-3">404</h1>
+                    
+                    <!-- Error Title -->
+                    <h2 class="h4 mb-3">Página no encontrada</h2>
+                    
+                    <!-- Error Message -->
+                    <p class="text-muted mb-4">
+                        <?= $this->escapeHtml($this->message) ?>
+                    </p>
+                    
+                    <?php if (! empty($this->reason)) :
+                        switch ($this->reason) {
+                            case Application::ERROR_CONTROLLER_CANNOT_DISPATCH:
+                                $reasonMessage = 'El controlador no pudo procesar la solicitud.';
+                                break;
+                            case Application::ERROR_MIDDLEWARE_CANNOT_DISPATCH:
+                                $reasonMessage = 'El middleware no pudo procesar la solicitud.';
+                                break;
+                            case Application::ERROR_CONTROLLER_NOT_FOUND:
+                                $reasonMessage = 'El controlador solicitado no existe.';
+                                break;
+                            case Application::ERROR_CONTROLLER_INVALID:
+                                $reasonMessage = 'El controlador solicitado no es válido.';
+                                break;
+                            case Application::ERROR_ROUTER_NO_MATCH:
+                                $reasonMessage = 'La URL solicitada no corresponde a ninguna ruta.';
+                                break;
+                            default:
+                                $reasonMessage = 'No se pudo determinar la causa del error.';
+                                break;
+                        }
+                    ?>
+                    <div class="alert alert-warning mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <?= $reasonMessage ?>
+                    </div>
+                    <?php endif ?>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                        <a href="<?= $this->url('home') ?>" class="btn btn-primary">
+                            <i class="bi bi-house-door me-2"></i>Ir al Inicio
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                            <i class="bi bi-arrow-left me-2"></i>Volver Atrás
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <?php if (! empty($this->display_exceptions) && isset($this->exception) && $this->exception instanceof \Throwable) : ?>
+            <!-- Technical Details (Development Only) -->
+            <div class="card mt-4 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <i class="bi bi-bug me-2"></i>Información de Depuración
+                </div>
+                <div class="card-body">
+                    <h6 class="text-danger"><?= get_class($this->exception) ?></h6>
+                    
+                    <dl class="mb-0">
+                        <?php if (! empty($this->controller)) : ?>
+                        <dt>Controlador:</dt>
+                        <dd>
+                            <code><?= $this->escapeHtml($this->controller) ?></code>
+                            <?php if (! empty($this->controller_class) && $this->controller_class != $this->controller) : ?>
+                                <br><small class="text-muted">Resuelve a: <?= $this->escapeHtml($this->controller_class) ?></small>
+                            <?php endif ?>
+                        </dd>
+                        <?php endif ?>
+                        
+                        <dt>Archivo:</dt>
+                        <dd><code><?= $this->exception->getFile() ?>:<?= $this->exception->getLine() ?></code></dd>
+                        
+                        <dt>Mensaje:</dt>
+                        <dd><pre class="bg-light p-2 rounded small mb-0"><?= $this->escapeHtml($this->exception->getMessage()) ?></pre></dd>
+                    </dl>
+                    
+                    <details class="mt-3">
+                        <summary class="cursor-pointer text-primary">Ver Stack Trace</summary>
+                        <pre class="bg-light p-2 rounded small mt-2" style="max-height: 300px; overflow: auto;"><?= $this->escapeHtml($this->exception->getTraceAsString()) ?></pre>
+                    </details>
+                </div>
+            </div>
+            <?php endif ?>
+        </div>
+    </div>
+</div>

@@ -1,61 +1,94 @@
 <?php
 /**
+ * Vista principal - Calendario de Reservas
+ * 
  * @var Laminas\View\Renderer\PhpRenderer $this
  */
 
-// Agregar CSS externos usando headLink
+// Agregar CSS externos
 $this->headLink()
-    ->appendStylesheet('https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/main.min.css')
-    ->appendStylesheet('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css')
     ->appendStylesheet($this->basePath('css/reservas.css'));
 
-// Agregar JavaScript externos usando inlineScript
+// Agregar JavaScript externos
 $this->inlineScript()
-    ->appendFile('https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/main.min.js')
+    ->appendFile('https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js')
     ->appendFile($this->basePath('js/reservas.js'));
 
+// Variables del usuario (vienen del layout)
 $userRole = $this->layout()->userRole ?? 'Usuario';
 $isAdmin = ($userRole === 'Administrador');
+$userName = $this->layout()->userName ?? '';
 ?>
 
 <div class="container-fluid py-4">
     <div class="row">
         <!-- Sidebar de Información -->
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm">
+        <div class="col-lg-3 col-md-4 mb-4">
+            <!-- Card de Bienvenida -->
+            <div class="card shadow-sm mb-3 animate-slide-up">
+                <div class="card-body text-center py-4">
+                    <div class="user-avatar-lg mx-auto mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 3rem; color: var(--brand-secondary);"></i>
+                    </div>
+                    <h5 class="mb-1"><?= $this->escapeHtml($userName ?: 'Bienvenido') ?></h5>
+                    <span class="badge bg-primary"><?= $this->escapeHtml($userRole) ?></span>
+                </div>
+            </div>
+
+            <!-- Card de Información -->
+            <div class="card shadow-sm mb-3 animate-slide-up" style="animation-delay: 0.1s;">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información</h5>
+                    <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h6>
                 </div>
                 <div class="card-body">
-                    <h6 class="text-muted">Horarios de Reserva</h6>
-                    <p class="small">08:00 - 19:00 horas</p>
+                    <div class="mb-3">
+                        <h6 class="text-muted small text-uppercase mb-2">Horarios de Reserva</h6>
+                        <p class="mb-0">
+                            <i class="bi bi-clock text-primary me-2"></i>
+                            <strong>08:00 - 19:00</strong> horas
+                        </p>
+                    </div>
                     
-                    <h6 class="text-muted mt-3">Duración</h6>
-                    <p class="small">Mínimo: 30 minutos<br>Máximo: 5.5 horas<br>Intervalos: 30 minutos</p>
+                    <div class="mb-3">
+                        <h6 class="text-muted small text-uppercase mb-2">Duración</h6>
+                        <ul class="list-unstyled small mb-0">
+                            <li><i class="bi bi-check text-success me-1"></i> Mínimo: 30 minutos</li>
+                            <li><i class="bi bi-check text-success me-1"></i> Máximo: 5.5 horas</li>
+                            <li><i class="bi bi-check text-success me-1"></i> Intervalos: 30 minutos</li>
+                        </ul>
+                    </div>
                     
                     <?php if ($isAdmin): ?>
                     <hr>
-                    <button class="btn btn-primary btn-sm w-100 mb-2" data-bs-toggle="modal" data-bs-target="#modalReserva">
-                        <i class="bi bi-plus-circle"></i> Nueva Reserva
-                    </button>
-                    <button class="btn btn-outline-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#modalSala">
-                        <i class="bi bi-building"></i> Gestionar Salas
-                    </button>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalReserva">
+                            <i class="bi bi-plus-circle me-2"></i>Nueva Reserva
+                        </button>
+                        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#modalSala">
+                            <i class="bi bi-building me-2"></i>Gestionar Salas
+                        </button>
+                    </div>
                     <?php else: ?>
-                    <div class="alert alert-info mt-3 mb-0">
-                        <small><i class="bi bi-info-circle"></i> Solo los Administradores pueden crear reservas</small>
+                    <div class="alert alert-info mb-0">
+                        <small>
+                            <i class="bi bi-info-circle me-1"></i>
+                            Solo los Administradores pueden crear reservas
+                        </small>
                     </div>
                     <?php endif; ?>
                 </div>
             </div>
             
             <!-- Lista de Salas -->
-            <div class="card shadow-sm mt-3">
+            <div class="card shadow-sm animate-slide-up" style="animation-delay: 0.2s;">
                 <div class="card-header bg-secondary text-white">
-                    <h6 class="mb-0"><i class="bi bi-building"></i> Salas Disponibles</h6>
+                    <h6 class="mb-0"><i class="bi bi-building me-2"></i>Salas Disponibles</h6>
                 </div>
                 <div class="card-body" id="lista-salas">
-                    <div class="text-center text-muted">
+                    <div class="text-center text-muted py-3">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
                         <small>Cargando salas...</small>
                     </div>
                 </div>
@@ -63,10 +96,20 @@ $isAdmin = ($userRole === 'Administrador');
         </div>
         
         <!-- Calendario Principal -->
-        <div class="col-md-9">
-            <div class="card shadow-sm">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-calendar3"></i> Calendario de Reservas</h5>
+        <div class="col-lg-9 col-md-8">
+            <div class="card shadow-sm animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar3 text-primary me-2"></i>Calendario de Reservas
+                    </h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary" id="btn-refresh" title="Actualizar">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btn-today" title="Ir a Hoy">
+                            <i class="bi bi-calendar-date"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div id="calendar"></div>
@@ -76,56 +119,87 @@ $isAdmin = ($userRole === 'Administrador');
     </div>
 </div>
 
-<!-- Modal Nueva Reserva (Solo Administrador) -->
 <?php if ($isAdmin): ?>
+<!-- Modal Nueva Reserva -->
 <div class="modal fade" id="modalReserva" tabindex="-1" aria-labelledby="modalReservaLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="modalReservaLabel">
-                    <i class="bi bi-plus-circle"></i> Nueva Reserva
+                    <i class="bi bi-plus-circle me-2"></i>Nueva Reserva
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form id="formReserva" method="post" action="<?= $this->url('reservas', ['action' => 'crear']) ?>">
+            <form id="formReserva" method="post" action="<?= $this->url('reservas', ['action' => 'crear']) ?>" novalidate>
                 <div class="modal-body">
+                    <!-- Sala -->
                     <div class="mb-3">
-                        <label for="sala" class="form-label">Sala <span class="text-danger">*</span></label>
+                        <label for="sala" class="form-label">
+                            Sala <span class="text-danger">*</span>
+                        </label>
                         <select class="form-select" id="sala" name="id_sala" required>
                             <option value="">Seleccione una sala</option>
                         </select>
+                        <div class="invalid-feedback">Seleccione una sala</div>
                     </div>
                     
+                    <!-- Fecha -->
                     <div class="mb-3">
-                        <label for="fecha" class="form-label">Fecha <span class="text-danger">*</span></label>
+                        <label for="fecha" class="form-label">
+                            Fecha <span class="text-danger">*</span>
+                        </label>
                         <input type="date" class="form-control" id="fecha" name="fecha" required>
+                        <div class="invalid-feedback">Seleccione una fecha válida</div>
                     </div>
                     
+                    <!-- Horarios -->
                     <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="hora_inicio" class="form-label">Hora Inicio <span class="text-danger">*</span></label>
-                            <input type="time" class="form-control" id="hora_inicio" name="hora_inicio" step="1800" min="08:00" max="19:00" required>
-                            <small class="text-muted">Intervalos de 30 minutos</small>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="hora_inicio" class="form-label">
+                                    Hora Inicio <span class="text-danger">*</span>
+                                </label>
+                                <input type="time" class="form-control" id="hora_inicio" name="hora_inicio" 
+                                       step="1800" min="08:00" max="19:00" required>
+                                <small class="text-muted">Intervalos de 30 min</small>
+                                <div class="invalid-feedback">Hora inválida</div>
+                            </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="hora_fin" class="form-label">Hora Fin <span class="text-danger">*</span></label>
-                            <input type="time" class="form-control" id="hora_fin" name="hora_fin" step="1800" min="08:00" max="19:00" required>
-                            <small class="text-muted">Intervalos de 30 minutos</small>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="hora_fin" class="form-label">
+                                    Hora Fin <span class="text-danger">*</span>
+                                </label>
+                                <input type="time" class="form-control" id="hora_fin" name="hora_fin" 
+                                       step="1800" min="08:00" max="19:00" required>
+                                <small class="text-muted">Intervalos de 30 min</small>
+                                <div class="invalid-feedback">Hora inválida</div>
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="alert alert-info" id="info-duracion" style="display: none;">
-                        <small><i class="bi bi-info-circle"></i> <span id="duracion-texto"></span></small>
+                    <!-- Info Duración -->
+                    <div class="alert alert-info py-2" id="info-duracion" style="display: none;">
+                        <small>
+                            <i class="bi bi-clock me-1"></i>
+                            <span id="duracion-texto"></span>
+                        </small>
                     </div>
                     
-                    <div class="alert alert-danger" id="error-reserva" style="display: none;">
-                        <small><i class="bi bi-exclamation-triangle"></i> <span id="error-texto"></span></small>
+                    <!-- Error -->
+                    <div class="alert alert-danger py-2" id="error-reserva" style="display: none;">
+                        <small>
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            <span id="error-texto"></span>
+                        </small>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg me-1"></i>Cancelar
+                    </button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Crear Reserva
+                        <i class="bi bi-check-lg me-1"></i>Crear Reserva
                     </button>
                 </div>
             </form>
@@ -135,23 +209,35 @@ $isAdmin = ($userRole === 'Administrador');
 
 <!-- Modal Gestionar Salas -->
 <div class="modal fade" id="modalSala" tabindex="-1" aria-labelledby="modalSalaLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-secondary text-white">
                 <h5 class="modal-title" id="modalSalaLabel">
-                    <i class="bi bi-building"></i> Gestionar Salas
+                    <i class="bi bi-building me-2"></i>Gestionar Salas
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <button class="btn btn-primary btn-sm mb-3" data-bs-toggle="modal" data-bs-target="#modalNuevaSala">
-                    <i class="bi bi-plus-circle"></i> Nueva Sala
-                </button>
+                <!-- Botón Nueva Sala -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">Lista de salas registradas</span>
+                    <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#modalNuevaSala">
+                        <i class="bi bi-plus-circle me-1"></i>Nueva Sala
+                    </button>
+                </div>
+                
+                <!-- Lista de Salas Admin -->
                 <div id="lista-salas-admin">
-                    <div class="text-center text-muted">
+                    <div class="text-center text-muted py-4">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
                         <small>Cargando salas...</small>
                     </div>
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
@@ -159,41 +245,106 @@ $isAdmin = ($userRole === 'Administrador');
 
 <!-- Modal Nueva Sala -->
 <div class="modal fade" id="modalNuevaSala" tabindex="-1" aria-labelledby="modalNuevaSalaLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-secondary text-white">
                 <h5 class="modal-title" id="modalNuevaSalaLabel">
-                    <i class="bi bi-plus-circle"></i> Nueva Sala
+                    <i class="bi bi-plus-circle me-2"></i>Nueva Sala
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form id="formSala" method="post" action="<?= $this->url('salas', ['action' => 'crear']) ?>">
+            <form id="formSala" method="post" action="<?= $this->url('salas', ['action' => 'crear']) ?>" novalidate>
                 <div class="modal-body">
+                    <!-- Nombre -->
                     <div class="mb-3">
-                        <label for="nombre_sala" class="form-label">Nombre de la Sala <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="nombre_sala" name="nombre" required>
+                        <label for="nombre_sala" class="form-label">
+                            Nombre de la Sala <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="nombre_sala" name="nombre" 
+                               placeholder="Ej: Sala de Conferencias A" required>
+                        <div class="invalid-feedback">Ingrese el nombre de la sala</div>
                     </div>
                     
+                    <!-- Capacidad -->
                     <div class="mb-3">
-                        <label for="capacidad" class="form-label">Capacidad <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="capacidad" name="capacidad" min="1" required>
+                        <label for="capacidad" class="form-label">
+                            Capacidad <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="capacidad" name="capacidad" 
+                                   min="1" max="100" placeholder="Ej: 10" required>
+                            <span class="input-group-text">personas</span>
+                        </div>
+                        <div class="invalid-feedback">Ingrese una capacidad válida (1-100)</div>
                     </div>
                     
-                    <div class="form-check">
+                    <!-- Estado -->
+                    <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="activa" name="activa" checked>
                         <label class="form-check-label" for="activa">
-                            Sala activa
+                            Sala activa (disponible para reservas)
                         </label>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg me-1"></i>Cancelar
+                    </button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Crear Sala
+                        <i class="bi bi-check-lg me-1"></i>Crear Sala
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+<!-- Modal Ver/Editar Reserva -->
+<div class="modal fade" id="modalVerReserva" tabindex="-1" aria-labelledby="modalVerReservaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalVerReservaLabel">
+                    <i class="bi bi-calendar-event me-2"></i>Detalle de Reserva
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detalle-reserva">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-warning" id="btn-editar-reserva">
+                    <i class="bi bi-pencil me-1"></i>Editar
+                </button>
+                <button type="button" class="btn btn-danger" id="btn-eliminar-reserva">
+                    <i class="bi bi-trash me-1"></i>Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 <?php endif; ?>
+
+<!-- Modal Confirmación Eliminar -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h6 class="modal-title">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Confirmar
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p id="confirmar-mensaje" class="mb-0">¿Está seguro de eliminar este elemento?</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-confirmar-accion">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>

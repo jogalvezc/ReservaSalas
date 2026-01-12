@@ -1,0 +1,570 @@
+/* ==========================================================================
+   Reservas Page Styles - Sistema de Reserva de Salas
+   ========================================================================== */
+
+:root {
+    --primary-color: #2d5a87;
+    --primary-dark: #1a365d;
+    --primary-light: #3d7ab5;
+    --secondary-color: #4a5568;
+    --success-color: #38a169;
+    --warning-color: #d69e2e;
+    --danger-color: #e53e3e;
+    --info-color: #3182ce;
+    --bg-light: #f7fafc;
+    --bg-card: #ffffff;
+    --border-color: #e2e8f0;
+    --text-primary: #1a202c;
+    --text-secondary: #718096;
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+}
+
+/* Page Background */
+body {
+    background-color: var(--bg-light);
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+}
+
+.card-header.bg-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+}
+
+.card-header.bg-secondary {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #2d3748 100%) !important;
+}
+
+/* Sidebar Info Card */
+.col-md-3 .card {
+    position: sticky;
+    top: 1rem;
+}
+
+.col-md-3 .card-body h6 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.col-md-3 .card-body p {
+    color: var(--text-secondary);
+}
+
+/* Sala Items */
+.sala-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: var(--bg-light);
+    border-radius: 8px;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.sala-item:hover {
+    background: #edf2f7;
+    transform: translateX(4px);
+}
+
+.sala-item.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+.sala-item .sala-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+}
+
+.sala-item.active .sala-icon {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sala-item .sala-info {
+    flex: 1;
+}
+
+.sala-item .sala-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.sala-item .sala-capacity {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0;
+}
+
+.sala-item.active .sala-capacity {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.sala-item .sala-status {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--success-color);
+}
+
+.sala-item .sala-status.inactive {
+    background: var(--danger-color);
+}
+
+/* FullCalendar Customization */
+#calendar {
+    min-height: 600px;
+}
+
+.fc {
+    font-family: inherit;
+}
+
+.fc .fc-toolbar-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.fc .fc-button {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.fc .fc-button:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.fc .fc-button:focus {
+    box-shadow: 0 0 0 0.25rem rgba(45, 90, 135, 0.25);
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.fc .fc-daygrid-day {
+    transition: var(--transition);
+}
+
+.fc .fc-daygrid-day:hover {
+    background: #f0f7ff;
+}
+
+.fc .fc-daygrid-day-number {
+    color: var(--text-primary);
+    font-weight: 500;
+    padding: 8px;
+}
+
+.fc .fc-day-today {
+    background: rgba(45, 90, 135, 0.08) !important;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+    background: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Calendar Events */
+.fc-event {
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.fc-event:hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-md);
+}
+
+.fc-event-sala-1 { background: #3182ce; }
+.fc-event-sala-2 { background: #38a169; }
+.fc-event-sala-3 { background: #d69e2e; }
+.fc-event-sala-4 { background: #e53e3e; }
+.fc-event-sala-5 { background: #805ad5; }
+
+/* Time Grid View */
+.fc .fc-timegrid-slot {
+    height: 40px;
+}
+
+.fc .fc-timegrid-slot-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.fc .fc-timegrid-col.fc-day-today {
+    background: rgba(45, 90, 135, 0.05);
+}
+
+/* Modal Styles */
+.modal-content {
+    border: none;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.modal-header {
+    border-bottom: none;
+    padding: 1.5rem 1.5rem 1rem;
+}
+
+.modal-header.bg-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+}
+
+.modal-header.bg-secondary {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #2d3748 100%) !important;
+}
+
+.modal-title {
+    font-weight: 600;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+    padding: 1rem 1.5rem;
+}
+
+/* Form Styles in Modal */
+.modal .form-label {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.modal .form-control,
+.modal .form-select {
+    border-radius: 8px;
+    border: 2px solid var(--border-color);
+    padding: 0.625rem 0.875rem;
+    transition: var(--transition);
+}
+
+.modal .form-control:focus,
+.modal .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(45, 90, 135, 0.1);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-secondary {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+.btn-danger {
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+/* Alerts */
+.alert {
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.alert-info {
+    background: #ebf8ff;
+    color: #2b6cb0;
+}
+
+.alert-danger {
+    background: #fed7d7;
+    color: #c53030;
+}
+
+.alert-success {
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.alert-warning {
+    background: #fefcbf;
+    color: #975a16;
+}
+
+/* Admin Table Styles */
+.table-admin {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table-admin thead {
+    background: var(--bg-light);
+}
+
+.table-admin th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-color);
+    padding: 1rem;
+}
+
+.table-admin td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.table-admin tbody tr {
+    transition: var(--transition);
+}
+
+.table-admin tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Badge Status */
+.badge-status {
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-active {
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.badge-inactive {
+    background: #fed7d7;
+    color: #c53030;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+}
+
+.loading-spinner .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.empty-state h6 {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+/* Tooltip Customization */
+.tooltip-inner {
+    background: var(--primary-dark);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Reservation Details Popup */
+.reservation-popup {
+    position: absolute;
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    padding: 1rem;
+    min-width: 250px;
+    z-index: 1000;
+}
+
+.reservation-popup .popup-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.reservation-popup .popup-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 0.5rem;
+}
+
+.reservation-popup .popup-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.reservation-popup .popup-info {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.reservation-popup .popup-info i {
+    width: 20px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 991.98px) {
+    .col-md-3 .card {
+        position: relative;
+        top: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    #calendar {
+        min-height: 400px;
+    }
+    
+    .fc .fc-toolbar {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .fc .fc-toolbar-title {
+        font-size: 1.1rem;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { 
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Print Styles */
+@media print {
+    .col-md-3,
+    .modal,
+    .btn,
+    nav {
+        display: none !important;
+    }
+    
+    .col-md-9 {
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+

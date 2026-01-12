@@ -1,0 +1,49 @@
+<?php
+/**
+ * Layout especial para la página de Login
+ * Sin navbar ni footer
+ * 
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ */
+?>
+<?= $this->doctype() ?>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <?= $this->headTitle('Reserva de Salas')->setSeparator(' | ')->setAutoEscape(false) ?>
+
+        <?= $this->headMeta()
+            ->appendName('viewport', 'width=device-width, initial-scale=1.0')
+            ->appendName('description', 'Sistema de Reserva de Salas de Reuniones - Iniciar Sesión')
+            ->appendHttpEquiv('X-UA-Compatible', 'IE=edge')
+        ?>
+
+        <!-- Favicon -->
+        <link rel="shortcut icon" type="image/vnd.microsoft.icon" href="<?= $this->basePath('img/favicon.ico') ?>">
+        
+        <!-- Bootstrap 5 CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        
+        <!-- Bootstrap Icons -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+        
+        <!-- Custom Styles -->
+        <link href="<?= $this->basePath('css/style.css') ?>" rel="stylesheet">
+        
+        <!-- Additional Stylesheets -->
+        <?= $this->headLink() ?>
+
+        <!-- Head Scripts -->
+        <?= $this->headScript() ?>
+    </head>
+    <body class="login-page">
+        <!-- Main Content (Login Form) -->
+        <?= $this->content ?>
+
+        <!-- Bootstrap 5 JS Bundle -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        
+        <!-- Additional Scripts -->
+        <?= $this->inlineScript() ?>
+    </body>
+</html>
