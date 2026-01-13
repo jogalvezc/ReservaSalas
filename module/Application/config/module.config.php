@@ -9,6 +9,7 @@ use Laminas\Router\Http\Segment;
 use Laminas\ServiceManager\Factory\InvokableFactory;
 use Application\Controller\TestDbController;
 use Application\Controller\IndexController;
+use Application\Controller\UsuarioController;
 
 return [
     'router' => [
@@ -43,6 +44,30 @@ return [
                     ],
                 ],
             ],
+            // ===================================
+            // API USUARIOS
+            // ===================================
+            'api-usuarios' => [
+                'type'    => Segment::class,
+                'options' => [
+                    'route'    => '/api/usuarios[/:id]',
+                    'defaults' => [
+                        'controller' => Controller\Api\UsuarioController::class,
+                    ],
+                ],
+                'may_terminate' => true,
+                'child_routes' => [
+                    'cambiar-password' => [
+                        'type'    => Segment::class,
+                        'options' => [
+                            'route'    => '/cambiar-password',
+                            'defaults' => [
+                                'action' => 'cambiarpassword',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
         ],
     ],
     'controllers' => [
@@ -53,6 +78,11 @@ return [
                     $container->get(\Laminas\Db\Adapter\Adapter::class)
                 );
             },
+            Controller\Api\UsuarioController::class => function($container) {
+                return new Controller\Api\UsuarioController(
+                    $container->get(Service\UsuarioService::class)
+                );
+            },  
         ],
     ],
     'view_manager' => [
