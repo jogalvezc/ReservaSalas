@@ -63,7 +63,7 @@ class SalaController extends AbstractRestfulController
             ]);
         }
     }
-    
+
     public function create($data)
     {
         try {
@@ -91,6 +91,44 @@ class SalaController extends AbstractRestfulController
             return new JsonModel([
                 'success' => false,
                 'message' => 'Error al crear sala: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    public function update($id, $data)
+    {
+        try {
+            if (!is_numeric($id)) {
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'ID inválido'
+                ]);
+            }
+
+            $data = json_decode($this->getRequest()->getContent(), true);
+
+            if (!$data) {
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Datos inválidos o vacíos'
+                ]);
+            }
+
+            $resultado = $this->salaService->updateSala((int) $id, $data);
+
+            if (!$resultado['success']) {
+                $statusCode = ($resultado['message'] === 'Sala no encontrada') ? 404 : 400;
+                $this->response->setStatusCode($statusCode);
+            }
+
+            return new JsonModel($resultado);
+        } catch (\Exception $e) {
+            $this->response->setStatusCode(500);
+            return new JsonModel([
+                'success' => false,
+                'message' => 'Error al actualizar sala: ' . $e->getMessage()
             ]);
         }
     }

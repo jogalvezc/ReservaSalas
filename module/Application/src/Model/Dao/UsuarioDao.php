@@ -122,10 +122,7 @@ class UsuarioDao
     public function updatePassword(int $id, string $hashedPassword): bool
     {
         try {
-            $sql = "UPDATE usuarios
-                    SET password_hash = :password_hash,
-                        fecha_actualizacion = NOW()
-                    WHERE id_usuario = :id";
+            $sql = "UPDATE usuarios SET password_hash = :password_hash, fecha_actualizacion = NOW() WHERE id_usuario = :id";
             $statement = $this->adapter->createStatement($sql);
             $result = $statement->execute([
                 'password_hash' => $hashedPassword,

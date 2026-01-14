@@ -85,4 +85,23 @@ class SalaDao
 
         return ((int)$row['count']) > 0;
     }
+
+    public function updateSala(Sala $Sala): bool
+    {
+        $sql = "UPDATE salas SET nombre = ?, capacidad = ?, activa = ? WHERE id_sala = ?";
+        try {
+            $statement = $this->dbAdapter->createStatement($sql);
+            $result = $statement->execute([
+                $Sala->getNombre(),
+                $Sala->getCapacidad(),
+                $Sala->isActiva() ? 1 : 0,
+                $Sala->getIdSala(),
+            ]);
+            return $result->getAffectedRows() > 0;
+        } catch (\Exception $e) {
+            error_log("Error al actualizar sala: " . $e->getMessage());
+            return false;
+        }
+    }
+
 }
