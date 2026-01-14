@@ -9,14 +9,6 @@ class Sala
     public ?int $capacidad = null;
     public bool $activa = true;
 
-    public function __construct( ?int $id_sala = null, ?string $nombre = null, ?int $capacidad = null, ?bool $activa = null
-    ){
-        $this->id_sala = $id_sala;
-        $this->nombre = $nombre;
-        $this->capacidad = $capacidad;
-        $this->activa = $activa;
-    }
-
     public function getIdSala(): ?int
     {
         return $this->id_sala;
@@ -32,29 +24,33 @@ class Sala
         return $this->capacidad;
     }
 
-    public function getActiva(): ?bool
+    public function isActiva(): ?bool
     {
         return $this->activa;
     }
 
-    public function setIdSala(?int $id_sala): self
+    public function setId_sala(?int $id_sala): self
     {
         $this->id_sala = $id_sala;
+        return $this;
     }
 
     public function setNombre(?string $nombre): self
     {
         $this->nombre = $nombre;
+        return $this;
     }
 
     public function setCapacidad(?int $capacidad): self
     {
         $this->capacidad = $capacidad;
+        return $this;
     }
 
     public function setActiva(?bool $activa): self
     {
         $this->activa = $activa;
+        return $this;
     }
 
     public function toArray(): array
@@ -70,8 +66,9 @@ class Sala
     public static function fromArray(array $data): self
     {
         $sala = new self();
+        
         if (isset($data['id_sala'])) {
-            $sala->setIdSala((int)$data['id_sala']);
+            $sala->setId_Sala((int)$data['id_sala']);
         }
         
         if (isset($data['nombre'])) {
@@ -85,6 +82,7 @@ class Sala
         if (isset($data['activa'])) {
             $sala->setActiva((bool)$data['activa']);
         }
+        
         return $sala;
     }
 }

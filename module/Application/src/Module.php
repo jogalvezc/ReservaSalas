@@ -27,10 +27,10 @@ class Module
                     $adapter = $container->get(Adapter::class);
                     return new Model\Dao\UsuarioDao($adapter);
                 },
-                
-                Model\Dao\SalaDao::class => function ($container) {
-                    $adapter = $container->get(Adapter::class);
-                    return new Model\Dao\SalaDao($adapter);
+
+                Model\Dao\SalaDao::class => function($container) {
+                    $dbAdapter = $container->get(Adapter::class);
+                    return new Model\Dao\SalaDao($dbAdapter);
                 },
                 
                 Model\Dao\ReservaDao::class => function ($container) {
@@ -45,8 +45,8 @@ class Module
                     $usuarioDao = $container->get(Model\Dao\UsuarioDao::class);
                     return new Service\UsuarioService($usuarioDao);
                 },
-                
-                Service\SalaService::class => function ($container) {
+
+                Service\SalaService::class => function($container) {
                     $salaDao = $container->get(Model\Dao\SalaDao::class);
                     return new Service\SalaService($salaDao);
                 },

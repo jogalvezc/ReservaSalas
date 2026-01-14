@@ -44,6 +44,16 @@ return [
                     ],
                 ],
             ],
+            'api-salas' => [
+                'type'    => Segment::class,
+                'options' => [
+                    'route'    => '/api/salas[/:id]',
+                    'defaults' => [
+                        'controller' => Controller\Api\SalaController::class,
+                    ],
+                ],
+                'may_terminate' => true,
+            ],
             // ===================================
             // API USUARIOS
             // ===================================
@@ -82,7 +92,13 @@ return [
                 return new Controller\Api\UsuarioController(
                     $container->get(Service\UsuarioService::class)
                 );
-            },  
+            },
+            Controller\Api\SalaController::class => function($container) {
+                return new Controller\Api\SalaController(
+                    $container->get(Service\SalaService::class)
+                );
+            },
+
         ],
     ],
     'view_manager' => [
