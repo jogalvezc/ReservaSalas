@@ -104,4 +104,16 @@ class SalaDao
         }
     }
 
+    public function deleteSala(int $id): bool
+    {
+        $sql = "UPDATE salas SET activa = 0 WHERE id_sala = ?";
+        try {
+            $statement = $this -> dbAdapter->createStatement($sql);
+            $result = $statement->execute([$id]);
+            return $result->getAffectedRows() > 0;
+        }catch(\Exception $e){
+            error_log("Error al eliminar sala: " . $e->getMessage());
+            return false;
+        }
+    }
 }

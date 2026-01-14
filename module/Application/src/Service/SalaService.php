@@ -170,4 +170,26 @@ class SalaService
         ];
     }
 
+    public function deleteSala(int $id): array
+    {
+        $sala = $this->salaDao->findById($id);
+        if (!$sala) {
+            return [
+                'success' => false,
+                'message' => 'Sala no encontrada'
+            ];
+        }
+        $resultado = $this->salaDao->deleteSala($id);
+        if (!$resultado) {
+            return [
+                'success' => false,
+                'message' => 'Error al eliminar la sala'
+            ];
+        }
+        return [
+            'success' => true,
+            'message' => 'Sala eliminada exitosamente'
+        ];
+    }
+
 }

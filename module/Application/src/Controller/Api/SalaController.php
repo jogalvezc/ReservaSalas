@@ -132,5 +132,32 @@ class SalaController extends AbstractRestfulController
             ]);
         }
     }
+    public function delete($id)
+    {
+        try {
+            if (!is_numeric($id)) {
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'ID inválido'
+                ]);
+            }
+
+            $resultado = $this->salaService->deleteSala((int) $id);
+
+            if (!$resultado['success']) {
+                $statusCode = ($resultado['message'] === 'Sala no encontrada') ? 404 : 400;
+                $this->response->setStatusCode($statusCode);
+            }
+
+            return new JsonModel($resultado);
+        } catch (\Exception $e) {
+            $this->response->setStatusCode(500);
+            return new JsonModel([
+                'success' => false,
+                'message' => 'Error al eliminar sala: ' . $e->getMessage()
+            ]);
+        }
+    }
 
 }
