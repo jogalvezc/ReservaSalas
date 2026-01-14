@@ -63,4 +63,36 @@ class SalaController extends AbstractRestfulController
             ]);
         }
     }
+    
+    public function create($data)
+    {
+        try {
+            $data = json_decode($this->getRequest()->getContent(), true);
+
+            if (!$data) {
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Datos inválidos o vacíos'
+                ]);
+            }
+
+            $resultado = $this->salaService->createSala($data);
+
+            if (!$resultado['success']) {
+                $this->response->setStatusCode(400);
+            } else {
+                $this->response->setStatusCode(201);
+            }
+
+            return new JsonModel($resultado);
+        } catch (\Exception $e) {
+            $this->response->setStatusCode(500);
+            return new JsonModel([
+                'success' => false,
+                'message' => 'Error al crear sala: ' . $e->getMessage()
+            ]);
+        }
+    }
+
 }

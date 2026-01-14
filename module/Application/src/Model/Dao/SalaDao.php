@@ -47,4 +47,42 @@ class SalaDao
         
         return Sala::fromArray((array) $row);
     }
+
+    public function insertSala(Sala $sala): bool
+    {
+        $sql = "INSERT INTO salas (nombre, capacidad, activa) VALUES (?, ?, ?)";
+        try{
+            $statement = $this->dbAdapter->createStatement($sql);
+            $statement->execute([
+                $sala->getNombre(),
+                $sala->getCapacidad(),
+                $sala->isActiva() ? 1 : 0,
+            ]);
+
+            // Obtener el ID generado
+            $sala->setId_sala((int) $this->dbAdapter->getDriver()->getLastGeneratedValue());
+
+            return true;
+        } catch (\Exception $e) {
+            error_log("Error al guardar sala: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function existsNombre(string $nombre, ?int $excludeId = null): bool
+    {
+        $sql = 'SELECT COUNT(*) as count FROM salas WHERE nombre = ?';
+        $params = [$nombre];
+
+        if ($excludeId !== null) {
+            $sql .= ' AND id_sala != ?';
+            $params[] = $excludeId;
+        }
+
+        $statement = $this->dbAdapter->createStatement($sql);
+        $result = $statement->execute($params);
+        $row = $result->current();
+
+        return ((int)$row['count']) > 0;
+    }
 }

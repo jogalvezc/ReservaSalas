@@ -68,7 +68,7 @@ class Sala
         $sala = new self();
         
         if (isset($data['id_sala'])) {
-            $sala->setId_Sala((int)$data['id_sala']);
+            $sala->setId_sala((int)$data['id_sala']);
         }
         
         if (isset($data['nombre'])) {
