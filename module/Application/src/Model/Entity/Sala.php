@@ -16,4 +16,5 @@ class Sala
         $this->capacidad = $capacidad;
         $this->activa = $activa;
     }
+
 }

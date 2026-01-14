@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Model\Entity;
 
-/**
- * Entidad Usuario
- * Representa un usuario del sistema
- */
 class Usuario
 {
     private ?int $id_usuario = null;
@@ -16,11 +12,8 @@ class Usuario
     private string $rol = 'usuario'; // 'admin' o 'usuario'
     private bool $activo = true;
     private ?string $created_at = null;
-    
 
-    // ============================================
     // GETTERS
-    // ============================================
 
     public function getId_usuario(): ?int
     {
@@ -52,9 +45,7 @@ class Usuario
         return $this->created_at;
     }
 
-    // ============================================
     // SETTERS
-    // ============================================
 
     public function setId_usuario(?int $id_usuario): self
     {
@@ -92,39 +83,29 @@ class Usuario
         return $this;
     }
 
-    // ============================================
-    // MÉTODOS AUXILIARES
-    // ============================================
-
-    /**
-     * Convierte la entidad a un array (útil para JSON)
-     */
     public function toArray(): array
     {
         return [
-            'id' => $this->id_usuario,
+            'id_usuario' => $this->id_usuario,
             'username' => $this->username,
             'rol' => $this->rol,
             'activo' => $this->activo,
-            'fecha_creacion' => $this->created_at,
-            // NO incluimos el password por seguridad
+            'created_at' => $this->created_at ?? null,
         ];
     }
-    /**
-     * Crea una entidad desde un array (útil para hidratar desde BD)
-     */
+
     public static function fromArray(array $data): self
     {
         $usuario = new self();
-        
+
         if (isset($data['id_usuario'])) {
             $usuario->setId_usuario((int) $data['id_usuario']);
         }
         if (isset($data['username'])) {
             $usuario->setUsername($data['username']);
         }
-        if (isset($data['password'])) {
-            $usuario->setPassword_hash($data['password']);
+        if (isset($data['password_hash'])) {
+            $usuario->setPassword_hash($data['password_hash']);
         }
         if (isset($data['rol'])) {
             $usuario->setRol($data['rol']);
@@ -139,9 +120,6 @@ class Usuario
         return $usuario;
     }
 
-    /**
-     * Verifica si el usuario es administrador
-     */
     public function isAdmin(): bool
     {
         return $this->rol === 'admin';

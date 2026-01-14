@@ -10,10 +10,6 @@ use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Select;
 use Exception;
 
-/**
- * DAO (Data Access Object) para Usuario
- * Maneja TODAS las operaciones de BD relacionadas con usuarios
- */
 class UsuarioDao
 {
     private $adapter;
@@ -24,133 +20,84 @@ class UsuarioDao
         $this->adapter = $adapter;
     }
 
-    // ============================================
-    // CRUD BÁSICO
-    // ============================================
-
-    /**
-     * Buscar usuario por ID
-     */
     public function findById(int $id): ?Usuario
     {
         $sql = "SELECT * FROM usuarios WHERE id_usuario = :id";
-        
         $statement = $this->adapter->createStatement($sql);
         $result = $statement->execute(['id' => $id]);
-        
         $row = $result->current();
-        
         if (!$row) {
             return null;
         }
-
         return Usuario::fromArray((array) $row);
     }
 
-    /**
-     * Buscar usuario por username
-     */
-    public function findByUsername(string $username): ?Usuario
-    {
-        $sql = 'SELECT * FROM usuarios WHERE username = :username';
-        $statement = $this->adapter->query($sql);
-        $result = $statement->execute(['username' => $username]);
-
-        if ($result->count() === 0) {
-            return null;
-        }
-
-        $row = $result->current();
-        return Usuario::fromArray($row);
-    }
-
-    /**
-     * Buscar usuario por email
-     */
-    public function findByEmail(string $email): ?Usuario
-    {
-        $sql = 'SELECT * FROM usuarios WHERE email = :email';
-        $statement = $this->adapter->createStatement($sql);
-        $result = $statement->execute(['email' => $email]);
-
-        if ($result->count() === 0) {
-            return null;
-        }
-
-        $row = $result->current();
-        return Usuario::fromArray((array) $row);
-    }
-
-    /**
-     * Obtener todos los usuarios
-     */
     public function findAll(): array
     {
         $sql = 'SELECT * FROM usuarios ORDER BY created_at DESC';
-        
         $statement = $this->adapter->query($sql);
         $results = $statement->execute();
-
         $usuarios = [];
         foreach ($results as $row) {
             $usuarios[] = Usuario::fromArray($row);
         }
-
         return $usuarios;
     }
 
-    /**
-     * Crear un nuevo usuario
-     */
-    public function create(Usuario $usuario): bool
+    public function existsUsername(string $username, ?int $excludeId = null): bool
     {
-        $sql = "INSERT INTO usuarios 
-                (username, password_hash, rol, activo, created_at) 
-                VALUES (?, ?, ?, ?, NOW())";
+        $sql = 'SELECT COUNT(*) as count FROM usuarios WHERE username = :username';
+        $params = ['username' => $username];
+        if ($excludeId !== null) {
+            $sql .= ' AND id_usuario != :excludeId';
+            $params['excludeId'] = $excludeId;
+        }
+        $statement = $this->adapter->query($sql);
+        $result = $statement->execute($params);
+        $row = $result->current();
+        return (int)$row['count'] > 0;
+    }
 
+    public function insert(Usuario $usuario): int
+    {
+        $sql = "INSERT INTO usuarios
+                (username, password_hash, rol, activo, created_at)
+                VALUES (?, ?, ?, ?, NOW())";
         try {
-            $statement = $this->adapter->getDriver()->getConnection()->prepare($sql);
+            $statement = $this->adapter->createStatement($sql);
             $result = $statement->execute([
                 $usuario->getUsername(),
                 $usuario->getPassword_hash(),
                 $usuario->getRol(),
                 $usuario->isActivo() ? 1 : 0,
             ]);
-
-            return $result->getGeneratedValue();
+            $lastInsertId = $this->adapter->getDriver()->getConnection()->getLastGeneratedValue();
+            if (!$lastInsertId) {
+                $connection = $this->adapter->getDriver()->getConnection();
+                $lastInsertId = $connection->getResource()->lastInsertId();
+            }
+            return $lastInsertId ?: false;
         } catch (\Exception $e) {
             error_log("Error al crear usuario: " . $e->getMessage());
             return false;
         }
     }
 
-    /**
-     * Actualizar un usuario existente
-     */
     public function update(Usuario $usuario): bool
     {
-        $sql = "UPDATE usuarios SET 
+        $sql = "UPDATE usuarios SET
                 username = ?,
-                email = ?,
-                nombre = ?,
-                apellido = ?,
                 rol = ?,
-                activo = ?,
-                fecha_actualizacion = NOW()
-                WHERE id = ?";
-
+                activo = ?
+                WHERE id_usuario = ?";
         try {
             $statement = $this->adapter->createStatement($sql);
             $result = $statement->execute([
                 $usuario->getUsername(),
-                $usuario->getEmail(),
-                $usuario->getNombre(),
-                $usuario->getApellido(),
                 $usuario->getRol(),
                 $usuario->isActivo() ? 1 : 0,
-                $usuario->getId(),
+                $usuario->getId_usuario(),
             ]);
-
             return $result->getAffectedRows() > 0;
         } catch (\Exception $e) {
             error_log("Error al actualizar usuario: " . $e->getMessage());
@@ -158,37 +105,9 @@ class UsuarioDao
         }
     }
 
-    /**
-     * Actualiza el password de un usuario
-     */
-    public function updatePassword(int $id, string $hashedPassword): bool
-    {
-        try {
-            $sql = "UPDATE usuarios 
-                    SET password = :password, 
-                        fecha_actualizacion = NOW() 
-                    WHERE id = :id";
-
-            $statement = $this->adapter->createStatement($sql);
-            $result = $statement->execute([
-                'password' => $hashedPassword,
-                'id' => $id
-            ]);
-
-            return $result->getAffectedRows() > 0;
-        } catch (\Exception $e) {
-            error_log("Error al actualizar password: " . $e->getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * Eliminar usuario (borrado lógico)
-     */
     public function delete(int $id): bool
     {
-        $sql = "UPDATE usuarios SET activo = 0 WHERE id = :id";
-        
+        $sql = "UPDATE usuarios SET activo = 0 WHERE id_usuario = :id";
         try {
             $stmt = $this->adapter->query($sql);
             $result = $stmt->execute(['id' => $id]);
@@ -200,4 +119,22 @@ class UsuarioDao
     }
 
 
+    public function updatePassword(int $id, string $hashedPassword): bool
+    {
+        try {
+            $sql = "UPDATE usuarios
+                    SET password_hash = :password_hash,
+                        fecha_actualizacion = NOW()
+                    WHERE id_usuario = :id";
+            $statement = $this->adapter->createStatement($sql);
+            $result = $statement->execute([
+                'password_hash' => $hashedPassword,
+                'id' => $id
+            ]);
+            return $result->getAffectedRows() > 0;
+        } catch (\Exception $e) {
+            error_log("Error al actualizar password: " . $e->getMessage());
+            return false;
+        }
+    }
 }
