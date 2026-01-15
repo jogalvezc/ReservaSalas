@@ -36,4 +36,37 @@ class ReservaController extends AbstractRestfulController
             ]);
         }
     }
+    public function get($id)
+    {
+        try {
+            if (!is_numeric($id)) {
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'ID inválido'
+                ]);
+            }
+
+            $reserva = $this->reservaService->getReservaById((int) $id);
+
+            if (!$reserva) {
+                $this->response->setStatusCode(404);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Reserva no encontrada'
+                ]);
+            }
+
+            return new JsonModel([
+                'success' => true,
+                'data' => $reserva
+            ]);
+        } catch (\Exception $e) {
+            $this->response->setStatusCode(500);
+            return new JsonModel([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ]);
+        }
+    }
 }

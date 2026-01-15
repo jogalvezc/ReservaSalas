@@ -26,7 +26,7 @@ class ReservaDao
                 JOIN usuarios u ON u.id_usuario = r.id_usuario
                 JOIN salas s ON s.id_sala = r.id_sala
                 ORDER BY r.id_reserva ASC';
-                
+
         $statement = $this->adapter->createStatement($sql);
         $resultSet = $statement->execute();
 
@@ -37,6 +37,28 @@ class ReservaDao
 
         return $reservas;
     }
+
+    public function findById(int $id): ?Reserva
+    {
+        $sql = 'SELECT r.*, u.id_usuario, u.username, s.id_sala, s.nombre
+                FROM reservas r
+                JOIN usuarios u ON u.id_usuario = r.id_usuario
+                JOIN salas s ON s.id_sala = r.id_sala
+                WHERE r.id_reserva = ?
+                LIMIT 1';
+
+        $statement = $this->adapter->createStatement($sql);
+        $result = $statement->execute([$id]);
+
+        $row = $result->current();
+
+        if (!$row) {
+            return null;
+        }
+
+        return $this->hidratar((array) $row);
+        }
+
 
     private function hidratar(array $row): Reserva
     {

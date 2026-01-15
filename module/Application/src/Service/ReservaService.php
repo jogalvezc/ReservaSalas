@@ -29,4 +29,10 @@ class ReservaService
         return array_map(fn($r) => $r->toArray(), $reservas);
     }
 
+    public function getReservaById(int $id): ?array
+    {
+        $reserva = $this->reservaDao->findById($id);
+        return $reserva ? $reserva->toArray() : null;
+    }
+
 }
