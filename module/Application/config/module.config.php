@@ -44,6 +44,19 @@ return [
                     ],
                 ],
             ],
+            'api-reservas' => [
+                'type'    => Segment::class,
+                'options' => [
+                    'route'    => '/api/reservas[/:id]',
+                    'constraints' => [
+                        'id' => '[0-9]+',
+                    ],
+                    'defaults' => [
+                        'controller' => Controller\Api\ReservaController::class,
+                    ],
+                ],
+                'may_terminate' => true,
+            ],
             'api-salas' => [
                 'type'    => Segment::class,
                 'options' => [
@@ -54,9 +67,6 @@ return [
                 ],
                 'may_terminate' => true,
             ],
-            // ===================================
-            // API USUARIOS
-            // ===================================
             'api-usuarios' => [
                 'type'    => Segment::class,
                 'options' => [
@@ -96,6 +106,11 @@ return [
             Controller\Api\SalaController::class => function($container) {
                 return new Controller\Api\SalaController(
                     $container->get(Service\SalaService::class)
+                );
+            },
+            Controller\Api\ReservaController::class => function($container) {
+                return new Controller\Api\ReservaController(
+                    $container->get(Service\ReservaService::class)
                 );
             },
 
