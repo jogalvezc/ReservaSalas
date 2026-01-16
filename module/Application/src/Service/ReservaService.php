@@ -123,7 +123,7 @@ class ReservaService
                     'username' => $usuario->getUsername()
                 ],
                 'sala' => [
-                    'id_sala' => $sala->getId_sala(),
+                    'id_sala' => $sala->getIdSala(),
                     'nombre' => $sala->getNombre()
                 ]
             ]

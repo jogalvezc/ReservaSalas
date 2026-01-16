@@ -23,7 +23,7 @@ class ReservaDao
      */
     public function findAll(): array
     {
-        $sql = 'SELECT r.*, u.id_usuario, u.username, s.id_sala, s.nombre
+        $sql = 'SELECT r.*, u.id_usuario, u.username, u.rol, u.activo, s.id_sala, s.nombre, s.capacidad, s.activa
                 FROM reservas r
                 JOIN usuarios u ON u.id_usuario = r.id_usuario
                 JOIN salas s ON s.id_sala = r.id_sala
@@ -45,7 +45,7 @@ class ReservaDao
      */
     public function findById(int $id): ?Reserva
     {
-        $sql = 'SELECT r.*, u.id_usuario, u.username, s.id_sala, s.nombre
+        $sql = 'SELECT r.*, u.id_usuario, u.username, u.rol, u.activo, s.id_sala, s.nombre, s.capacidad, s.activa
                 FROM reservas r
                 JOIN usuarios u ON u.id_usuario = r.id_usuario
                 JOIN salas s ON s.id_sala = r.id_sala
@@ -71,11 +71,15 @@ class ReservaDao
     {
         $usuario = (new Usuario())
             ->setId_usuario((int) $row['id_usuario'])
-            ->setUsername($row['username']);
+            ->setUsername($row['username'])
+            ->setRol($row['rol'])
+            ->setActivo((bool)$row['activo']);
 
         $sala = (new Sala())
             ->setId_sala((int) $row['id_sala'])
-            ->setNombre($row['nombre']);
+            ->setNombre($row['nombre'])
+            ->setCapacidad((int)$row['capacidad'])
+            ->setActiva((bool)$row['activa']);
 
         $reserva = (new Reserva())
             ->setIdReserva((int) $row['id_reserva'])
