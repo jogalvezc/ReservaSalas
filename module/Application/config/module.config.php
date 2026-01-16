@@ -44,6 +44,16 @@ return [
                     ],
                 ],
             ],
+            'reservas' => [
+                'type' => 'Literal',
+                'options' => [
+                    'route' => '/reservas',
+                    'defaults' => [
+                        'controller' => 'Application\\Controller\\Api\\ReservaViewController',
+                        'action' => 'index',
+                    ],
+                ],
+            ],
             'api-reservas' => [
                 'type'    => Segment::class,
                 'options' => [
@@ -93,6 +103,7 @@ return [
     'controllers' => [
         'factories' => [
             Controller\IndexController::class => InvokableFactory::class,
+            'Application\\Controller\\Api\\ReservaViewController' => InvokableFactory::class,
             TestDbController::class => function ($container) {
                 return new TestDbController(
                     $container->get(\Laminas\Db\Adapter\Adapter::class)
@@ -134,5 +145,8 @@ return [
         'strategies' => [
             'ViewJsonStrategy',
         ],
+    ],
+    'http_error_strategies' => [
+        'attach_pre_routing' => true,
     ],
 ];

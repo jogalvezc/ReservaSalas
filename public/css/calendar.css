@@ -1,0 +1,89 @@
+.calendar-container {
+    max-width: 100%;
+    margin: 20px auto;
+    font-family: Arial, sans-serif;
+}
+
+.calendar-container h3 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border: 1px solid #ddd;
+    border-right: none;
+    border-bottom: none;
+}
+
+.weekday {
+    padding: 10px;
+    text-align: center;
+    background-color: #f2f2f2;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    font-weight: bold;
+}
+
+.days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    border: 1px solid #ddd;
+    border-right: none;
+    border-bottom: none;
+}
+
+.day {
+    min-height: 100px;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    padding: 5px;
+    position: relative;
+    background-color: #fff;
+}
+
+.day.empty {
+    background-color: #f9f9f9;
+}
+
+.day.has-reservas {
+    background-color: #e8f4fd;
+}
+
+.day-number {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.reservas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.reserva-item {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 3px;
+    padding: 3px;
+    margin-bottom: 2px;
+}
+
+.reserva-sala {
+    font-weight: bold;
+    color: #155724;
+}
+
+.reserva-hora {
+    color: #004085;
+}
+
+.reserva-usuario {
+    color: #856404;
+    font-style: italic;
+}
