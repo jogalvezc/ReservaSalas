@@ -69,4 +69,47 @@ class ReservaController extends AbstractRestfulController
             ]);
         }
     }
+
+    public function create($data)
+    {
+        try {
+            error_log("=== INICIO CREATE RESERVA ===");
+            
+            $data = json_decode($this->getRequest()->getContent(), true);
+            error_log("Datos recibidos: " . json_encode($data));
+
+            if (!$data || !is_array($data)) {
+                error_log("ERROR: Datos inválidos");
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Datos inválidos o vacíos'
+                ]);
+            }
+
+            error_log("Llamando a createReserva service...");
+            $resultado = $this->reservaService->createReserva($data);
+            error_log("Resultado: " . json_encode($resultado));
+
+            if (!$resultado['success']) {
+                $this->response->setStatusCode(400);
+            } else {
+                $this->response->setStatusCode(201);
+            }
+
+            return new JsonModel($resultado);
+            
+        } catch (\Exception $e) {
+            error_log("EXCEPCIÓN: " . $e->getMessage());
+            error_log("TRACE: " . $e->getTraceAsString());
+            
+            $this->response->setStatusCode(500);
+            return new JsonModel([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage(),
+                'trace' => $e->getTraceAsString() // Solo para desarrollo
+            ]);
+        }
+    }
+
 }

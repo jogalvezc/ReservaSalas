@@ -9,6 +9,8 @@ class Sala
     public ?int $capacidad = null;
     public bool $activa = true;
 
+    //GETTERS    
+
     public function getIdSala(): ?int
     {
         return $this->id_sala;
@@ -28,6 +30,8 @@ class Sala
     {
         return $this->activa;
     }
+
+    //SETTERS
 
     public function setId_sala(?int $id_sala): self
     {
@@ -52,6 +56,8 @@ class Sala
         $this->activa = $activa;
         return $this;
     }
+
+    //METODOS
 
     public function toArray(): array
     {
