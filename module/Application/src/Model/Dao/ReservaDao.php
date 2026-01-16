@@ -18,9 +18,6 @@ class ReservaDao
         $this->adapter = $adapter;
     }
 
-    /**
-     * Obtener todas las reservas con JOIN
-     */
     public function findAll(): array
     {
         $sql = 'SELECT r.*, u.id_usuario, u.username, u.rol, u.activo, s.id_sala, s.nombre, s.capacidad, s.activa
@@ -40,9 +37,6 @@ class ReservaDao
         return $reservas;
     }
 
-    /**
-     * Buscar reserva por ID con JOIN
-     */
     public function findById(int $id): ?Reserva
     {
         $sql = 'SELECT r.*, u.id_usuario, u.username, u.rol, u.activo, s.id_sala, s.nombre, s.capacidad, s.activa
@@ -64,9 +58,6 @@ class ReservaDao
         return $this->hidratar((array) $row);
     }
 
-    /**
-     * Hidratar una Reserva con Usuario y Sala
-     */
     private function hidratar(array $row): Reserva
     {
         $usuario = (new Usuario())

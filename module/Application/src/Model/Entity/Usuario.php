@@ -9,8 +9,7 @@ class Usuario
     private ?int $id_usuario = null;
     private ?string $username = null;
     private ?string $password_hash = null;
-    private string $rol = 'usuario'; // 'admin' o 'usuario'
-    private bool $activo = true;
+    private string $rol = 'usuario';
     private ?string $created_at = null;
 
     // GETTERS

@@ -71,12 +71,14 @@ class UsuarioDao
                 $usuario->getRol(),
                 $usuario->isActivo() ? 1 : 0,
             ]);
-            $lastInsertId = $this->adapter->getDriver()->getConnection()->getLastGeneratedValue();
-            if (!$lastInsertId) {
-                $connection = $this->adapter->getDriver()->getConnection();
-                $lastInsertId = $connection->getResource()->lastInsertId();
+            $lastInsertId = (int) $this->adapter
+            ->getDriver()
+            ->getConnection()
+            ->getLastGeneratedValue();
+            if ($lastInsertId <= 0) {
+                throw new \RuntimeException('No se pudo obtener el ID del usuario insertado');
             }
-            return $lastInsertId ?: false;
+        return $lastInsertId;
         } catch (\Exception $e) {
             error_log("Error al crear usuario: " . $e->getMessage());
             return false;

@@ -56,6 +56,7 @@ class UsuarioService
                 ->setRol($data['rol'] ?? 'usuario')
                 ->setActivo(true);
         $resultado = $this->usuarioDao->insert($usuario);
+        $usuarioCreado = $this->usuarioDao->findById($resultado);
         if (!$resultado) {
             return [
                 'success' => false,
@@ -65,7 +66,7 @@ class UsuarioService
         return [
             'success' => true,
             'message' => 'Usuario creado exitosamente',
-            'data' => $usuario->toArray()
+            'data' => $usuarioCreado->toArray()
         ];
     }
 
