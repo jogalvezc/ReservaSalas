@@ -84,6 +84,7 @@ class ReservaDao
         return $reserva;
     }
 
+
     /**
      * Insertar una nueva reserva
      */
@@ -120,11 +121,11 @@ class ReservaDao
 
             $statement = $this->adapter->createStatement($sql);
             $result = $statement->execute([
-                $idUsuario,                    // ✅ INT: id_usuario
-                $idSala,                       // ✅ INT: id_sala
-                $reserva->getFecha(),          // ✅ DATE: fecha
-                $reserva->getHoraInicio(),     // ✅ TIME: hora_inicio
-                $reserva->getHoraFin(),        // ✅ TIME: hora_fin
+                $idUsuario,
+                $idSala,                    
+                $reserva->getFecha(),          
+                $reserva->getHoraInicio(),     
+                $reserva->getHoraFin(),        
             ]);
 
             // Obtener el ID generado
@@ -146,16 +147,8 @@ class ReservaDao
         }
     }
 
-    /**
-     * Verificar si hay conflicto de horario
-     */
-    public function hayConflicto(
-        int $idSala,
-        string $fecha,
-        string $horaInicio,
-        string $horaFin,
-        ?int $excludeId = null
-    ): bool {
+    public function hayConflicto(int $idSala, string $fecha, string $horaInicio, string $horaFin, ?int $excludeId = null): bool 
+        {
         $sql = 'SELECT COUNT(*) AS total
                 FROM reservas
                 WHERE id_sala = ?
@@ -194,4 +187,39 @@ class ReservaDao
             return false;
         }
     }
+
+    public function updateReserva(Reserva $reserva): bool
+    {
+        $sql = 'UPDATE reservas 
+                SET id_usuario = ?, 
+                    id_sala = ?, 
+                    fecha = ?, 
+                    hora_inicio = ?, 
+                    hora_fin = ?
+                WHERE id_reserva = ?';
+
+        try {
+            if (!$reserva->getIdReserva()) {
+                error_log('Error: ID de reserva no definido');
+                return false;
+            }
+
+            $statement = $this->adapter->createStatement($sql);
+            $result = $statement->execute([
+                $reserva->getIdUsuario(),
+                $reserva->getIdSala(),
+                $reserva->getFecha(),
+                $reserva->getHoraInicio(),
+                $reserva->getHoraFin(),
+                $reserva->getIdReserva(),
+            ]);
+
+            return $result->getAffectedRows() > 0;
+
+        } catch (\Throwable $e) {
+            error_log('Error updateReserva: ' . $e->getMessage());
+            return false;
+        }
+    }
+
 }

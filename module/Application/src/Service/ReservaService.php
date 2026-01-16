@@ -195,4 +195,80 @@ class ReservaService
     {
         return preg_match('/^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/', $hora) === 1;
     }
+
+    public function updateReserva(int $idReserva, array $data): array
+    {
+        // 1. Verificar que la reserva exista
+        $reservaExistente = $this->reservaDao->findById($idReserva);
+        if (!$reservaExistente) {
+            return [
+                'success' => false,
+                'message' => 'Reserva no encontrada'
+            ];
+        }
+
+        // 2. Validar datos
+        $errores = $this->validarDatosReserva($data);
+        if (!empty($errores)) {
+            return [
+                'success' => false,
+                'message' => 'Errores de validación',
+                'errores' => $errores
+            ];
+        }
+
+        // 3. Verificar usuario
+        $usuario = $this->usuarioDao->findById((int)$data['id_usuario']);
+        if (!$usuario) {
+            return [
+                'success' => false,
+                'message' => 'Usuario no encontrado'
+            ];
+        }
+
+        // 4. Verificar sala
+        $sala = $this->salaDao->findById((int)$data['id_sala']);
+        if (!$sala) {
+            return [
+                'success' => false,
+                'message' => 'Sala no encontrada'
+            ];
+        }
+
+        // 5. Verificar conflicto (excluyendo esta reserva)
+        if ($this->reservaDao->hayConflicto(
+            $sala->getIdSala(),
+            $data['fecha'],
+            $data['hora_inicio'],
+            $data['hora_fin'],
+            $idReserva
+        )) {
+            return [
+                'success' => false,
+                'message' => 'La sala ya está reservada en ese horario'
+            ];
+        }
+
+        // 6. Actualizar entidad
+        $reservaExistente
+            ->setUsuario($usuario)
+            ->setSala($sala)
+            ->setFecha($data['fecha'])
+            ->setHoraInicio($data['hora_inicio'])
+            ->setHoraFin($data['hora_fin']);
+
+        // 7. Persistir
+        if (!$this->reservaDao->updateReserva($reservaExistente)) {
+            return [
+                'success' => false,
+                'message' => 'No se pudo actualizar la reserva'
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Reserva actualizada correctamente',
+            'data' => $reservaExistente->toArray()
+        ];
+    }
 }
