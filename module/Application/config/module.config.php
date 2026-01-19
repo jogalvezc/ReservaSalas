@@ -34,6 +34,16 @@ return [
                     ],
                 ],
             ],
+            'calendario' => [
+                'type'    => Literal::class,
+                'options' => [
+                    'route'    => '/calendario',
+                    'defaults' => [
+                        'controller' => Controller\IndexController::class,
+                        'action'     => 'calendario',
+                    ],
+                ],
+            ],
             'test-db' => [
                 'type'    => Literal::class,
                 'options' => [

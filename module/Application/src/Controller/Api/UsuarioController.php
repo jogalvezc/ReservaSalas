@@ -7,6 +7,7 @@ namespace Application\Controller\Api;
 use Application\Service\UsuarioService;
 use Laminas\Mvc\Controller\AbstractRestfulController;
 use Laminas\View\Model\JsonModel;
+use Application\Middleware\CorsMiddleware;
 
 
 class UsuarioController extends AbstractRestfulController
@@ -16,6 +17,13 @@ class UsuarioController extends AbstractRestfulController
     public function __construct(UsuarioService $usuarioService)
     {
         $this->usuarioService = $usuarioService;
+    }
+
+    public function options()
+    {
+        $response = CorsMiddleware::handlePreflightRequest();
+        return $this->response->setContent($response->getContent())
+                            ->setHeaders($response->getHeaders());
     }
 
     public function getList()
@@ -177,13 +185,4 @@ class UsuarioController extends AbstractRestfulController
         }
     }
 
-    public function options()
-    {
-        $this->response->getHeaders()
-            ->addHeaderLine('Access-Control-Allow-Origin', '*')
-            ->addHeaderLine('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-            ->addHeaderLine('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-        return $this->response;
-    }
 }

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reservas - Salas de Reunión</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Personalizado -->
+    <link href="/css/calendario.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-calendar-alt"></i> Sistema de Reservas
+            </span>
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3" id="userName">Usuario</span>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Panel Lateral -->
+            <div class="col-md-3">
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <i class="fas fa-filter"></i> Filtros
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="salaFilter" class="form-label">Filtrar por Sala:</label>
+                            <select class="form-select" id="salaFilter">
+                                <option value="">Todas las salas</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="nuevaReserva()">
+                            <i class="fas fa-plus"></i> Nueva Reserva
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <i class="fas fa-door-open"></i> Salas Disponibles
+                    </div>
+                    <div class="card-body" id="listaSalas">
+                        <p class="text-muted">Cargando salas...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendario -->
+            <div class="col-md-9">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="calendar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nueva/Editar Reserva -->
+    <div class="modal fade" id="reservaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="reservaModalLabel">
+                        <i class="fas fa-calendar-plus"></i> Nueva Reserva
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="reservaForm">
+                        <input type="hidden" id="reservaId">
+
+                        <div class="mb-3">
+                            <label for="reservaUsuario" class="form-label">Usuario *</label>
+                            <select class="form-select" id="reservaUsuario" required>
+                                <option value="">Seleccione un usuario</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reservaSala" class="form-label">Sala *</label>
+                            <select class="form-select" id="reservaSala" required>
+                                <option value="">Seleccione una sala</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reservaFecha" class="form-label">Fecha *</label>
+                            <input type="date" class="form-control" id="reservaFecha" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="reservaHoraInicio" class="form-label">Hora Inicio *</label>
+                                <input type="time" class="form-control" id="reservaHoraInicio" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="reservaHoraFin" class="form-label">Hora Fin *</label>
+                                <input type="time" class="form-control" id="reservaHoraFin" required>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <small>Seleccione el usuario que realizará la reserva</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="guardarReserva()">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalle Reserva -->
+    <div class="modal fade" id="detalleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-info-circle"></i> Detalle de Reserva
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detalleContenido">
+                    <!-- Contenido dinámico -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="eliminarReserva()">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                    <button type="button" class="btn btn-warning" onclick="editarReserva()">
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- FullCalendar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales/es.global.min.js"></script>
+    
+    <!-- Script Principal -->
+    <script src="/js/calendario.js"></script>
+</body>
+</html>

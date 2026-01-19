@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Adapter\AdapterServiceFactory;
-use PDO;
 
 return [
     'db' => [

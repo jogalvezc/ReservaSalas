@@ -7,6 +7,7 @@ namespace Application\Controller\Api;
 use Application\Service\SalaService;
 use Laminas\Mvc\Controller\AbstractRestfulController;
 use Laminas\View\Model\JsonModel;
+use Application\Middleware\CorsMiddleware;
 
 class SalaController extends AbstractRestfulController
 {
@@ -16,6 +17,14 @@ class SalaController extends AbstractRestfulController
     {
         $this->salaService = $salaService;
     }
+
+    public function options()
+    {
+        $response = CorsMiddleware::handlePreflightRequest();
+        return $this->response->setContent($response->getContent())
+                            ->setHeaders($response->getHeaders());
+    }
+
 
     public function getList()
     {

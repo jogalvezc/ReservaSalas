@@ -7,7 +7,7 @@ namespace Application\Controller\Api;
 use Application\Service\ReservaService;
 use Laminas\Mvc\Controller\AbstractRestfulController;
 use Laminas\View\Model\JsonModel;
-
+use Application\Middleware\CorsMiddleware;
 
 class ReservaController extends AbstractRestfulController
 {
@@ -16,6 +16,13 @@ class ReservaController extends AbstractRestfulController
     public function __construct(ReservaService $reservaService)
     {
         $this->reservaService = $reservaService;
+    }
+
+    public function options()
+    {
+        $response = CorsMiddleware::handlePreflightRequest();
+        return $this->response->setContent($response->getContent())
+                            ->setHeaders($response->getHeaders());
     }
 
     public function getList()
