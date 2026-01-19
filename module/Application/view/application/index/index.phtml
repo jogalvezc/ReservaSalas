@@ -134,6 +134,43 @@ $isAdmin = ($userRole === 'Administrador');
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="modalEditarSala" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Editar Sala</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditarSala">
+                <input type="hidden" id="edit_id_sala">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" class="form-control" id="edit_nombre_sala" placeholder="Ej: Sala de Juntas" required minlength="3" maxlength="100">
+                        <small class="text-muted">Mínimo 3 caracteres, máximo 100</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Capacidad *</label>
+                        <input type="number" class="form-control" id="edit_capacidad_sala" placeholder="Ej: 10" required min="1" max="1000">
+                        <small class="text-muted">Número de personas (1-1000)</small>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="edit_activa_sala" checked>
+                            <label class="form-check-label" for="edit_activa_sala">Sala activa</label>
+                        </div>
+                        <small class="text-muted">Las salas inactivas no aparecerán en el listado</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <?php endif; ?>
 
 <div class="modal fade" id="modalDetallesReserva" tabindex="-1">
@@ -163,7 +200,13 @@ $isAdmin = ($userRole === 'Administrador');
     <div class="sala-item">
         <div class="sala-icon"><i class="bi bi-building"></i></div>
         <div class="sala-info"><p class="sala-name"></p><p class="sala-capacity"></p></div>
-        <div class="sala-status"></div>
+        <div class="sala-actions">
+            <?php if ($isAdmin): ?>
+            <button class="btn btn-sm btn-link text-warning sala-edit-btn" title="Editar sala">
+                <i class="bi bi-pencil-square"></i>
+            </button>
+            <?php endif; ?>
+        </div>
     </div>
 </template>
 

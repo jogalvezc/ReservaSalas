@@ -50,6 +50,7 @@ const API = {
     },
     get: (url) => API.request('GET', url),
     post: (url, data) => API.request('POST', url, data),
+    put: (url, data) => API.request('PUT', url, data),
     delete: (url) => API.request('DELETE', url)
 };
 
@@ -126,23 +127,32 @@ const Salas = {
     render(container, salas) {
         const tpl = Utils.$('tpl-sala');
         if (!tpl) return;
-        
+
         container.innerHTML = '';
-        
+
         if (!salas.length) {
             this.msg(container, 'Sin salas');
             return;
         }
-        
+
         salas.forEach((s, i) => {
             const clone = tpl.content.cloneNode(true);
             const item = clone.querySelector('.sala-item');
-            
+
             item.dataset.id = s.id_sala;
             item.querySelector('.sala-icon').style.background = SALA_COLORS[i % SALA_COLORS.length];
             item.querySelector('.sala-name').textContent = s.nombre;
             item.querySelector('.sala-capacity').textContent = `${s.capacidad} pers.`;
-            
+
+            // Agregar evento al botón de editar si existe
+            const editBtn = clone.querySelector('.sala-edit-btn');
+            if (editBtn) {
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.abrirModalEditar(s);
+                });
+            }
+
             container.appendChild(clone);
         });
     },
@@ -164,37 +174,83 @@ const Salas = {
     },
 
     initFormulario() {
-        const form = Utils.$('formNuevaSala');
-        if (!form) return;
+        const formNueva = Utils.$('formNuevaSala');
+        const formEditar = Utils.$('formEditarSala');
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
+        // Formulario de nueva sala
+        if (formNueva) {
+            formNueva.addEventListener('submit', async (e) => {
+                e.preventDefault();
 
-            const datos = {
-                nombre: Utils.$('nombre_sala')?.value.trim(),
-                capacidad: +Utils.$('capacidad_sala')?.value
-            };
+                const datos = {
+                    nombre: Utils.$('nombre_sala')?.value.trim(),
+                    capacidad: +Utils.$('capacidad_sala')?.value
+                };
 
-            // Validación básica del lado del cliente
-            if (!datos.nombre || datos.nombre.length < 3) {
-                return Utils.toast('El nombre debe tener al menos 3 caracteres', 'danger');
-            }
-            if (!datos.capacidad || datos.capacidad < 1 || datos.capacidad > 1000) {
-                return Utils.toast('La capacidad debe estar entre 1 y 1000', 'danger');
-            }
+                // Validación básica del lado del cliente
+                if (!datos.nombre || datos.nombre.length < 3) {
+                    return Utils.toast('El nombre debe tener al menos 3 caracteres', 'danger');
+                }
+                if (!datos.capacidad || datos.capacidad < 1 || datos.capacidad > 1000) {
+                    return Utils.toast('La capacidad debe estar entre 1 y 1000', 'danger');
+                }
 
-            const res = await API.post(CONFIG.API.salas, datos);
+                const res = await API.post(CONFIG.API.salas, datos);
 
-            if (res.success) {
-                bootstrap.Modal.getInstance(Utils.$('modalNuevaSala'))?.hide();
-                Utils.toast('Sala creada correctamente', 'success');
-                this.cargar();
-                form.reset();
-            } else {
-                const mensaje = res.errores ? Object.values(res.errores).join('. ') : res.message || 'Error al crear sala';
-                Utils.toast(mensaje, 'danger');
-            }
-        });
+                if (res.success) {
+                    bootstrap.Modal.getInstance(Utils.$('modalNuevaSala'))?.hide();
+                    Utils.toast('Sala creada correctamente', 'success');
+                    this.cargar();
+                    formNueva.reset();
+                } else {
+                    const mensaje = res.errores ? Object.values(res.errores).join('. ') : res.message || 'Error al crear sala';
+                    Utils.toast(mensaje, 'danger');
+                }
+            });
+        }
+
+        // Formulario de editar sala
+        if (formEditar) {
+            formEditar.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const idSala = +Utils.$('edit_id_sala')?.value;
+                const datos = {
+                    nombre: Utils.$('edit_nombre_sala')?.value.trim(),
+                    capacidad: +Utils.$('edit_capacidad_sala')?.value,
+                    activa: Utils.$('edit_activa_sala')?.checked
+                };
+
+                // Validación básica del lado del cliente
+                if (!datos.nombre || datos.nombre.length < 3) {
+                    return Utils.toast('El nombre debe tener al menos 3 caracteres', 'danger');
+                }
+                if (!datos.capacidad || datos.capacidad < 1 || datos.capacidad > 1000) {
+                    return Utils.toast('La capacidad debe estar entre 1 y 1000', 'danger');
+                }
+
+                const res = await API.request('PUT', `${CONFIG.API.salas}/${idSala}`, datos);
+
+                if (res.success) {
+                    bootstrap.Modal.getInstance(Utils.$('modalEditarSala'))?.hide();
+                    Utils.toast('Sala actualizada correctamente', 'success');
+                    this.cargar();
+                    formEditar.reset();
+                } else {
+                    const mensaje = res.errores ? Object.values(res.errores).join('. ') : res.message || 'Error al actualizar sala';
+                    Utils.toast(mensaje, 'danger');
+                }
+            });
+        }
+    },
+
+    abrirModalEditar(sala) {
+        Utils.$('edit_id_sala').value = sala.id_sala;
+        Utils.$('edit_nombre_sala').value = sala.nombre;
+        Utils.$('edit_capacidad_sala').value = sala.capacidad;
+        Utils.$('edit_activa_sala').checked = sala.activa;
+
+        new bootstrap.Modal(Utils.$('modalEditarSala')).show();
     }
 };
 

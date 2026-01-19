@@ -140,6 +140,25 @@ body {
     background: var(--danger-color);
 }
 
+.sala-item .sala-actions {
+    margin-left: auto;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.sala-item:hover .sala-actions {
+    opacity: 1;
+}
+
+.sala-item .sala-edit-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 1rem;
+}
+
+.sala-item .sala-edit-btn:hover {
+    transform: scale(1.1);
+}
+
 /* FullCalendar Customization */
 #calendar {
     min-height: 600px;
