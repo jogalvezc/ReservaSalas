@@ -32,6 +32,18 @@ class UsuarioDao
         return Usuario::fromArray((array) $row);
     }
 
+    public function findByUsername(string $username): ?Usuario
+    {
+        $sql = "SELECT * FROM usuarios WHERE username = :username";
+        $statement = $this->adapter->createStatement($sql);
+        $result = $statement->execute(['username' => $username]);
+        $row = $result->current();
+        if (!$row) {
+            return null;
+        }
+        return Usuario::fromArray((array) $row);
+    }
+
     public function findAll(): array
     {
         $sql = 'SELECT * FROM usuarios ORDER BY created_at DESC';

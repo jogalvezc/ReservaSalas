@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Application\Controller\Api;
 
 use Application\Service\ReservaService;
+use Application\Service\AuthService;
 use Laminas\Mvc\Controller\AbstractRestfulController;
 use Laminas\View\Model\JsonModel;
 
@@ -12,15 +13,25 @@ use Laminas\View\Model\JsonModel;
 class ReservaController extends AbstractRestfulController
 {
     private ReservaService $reservaService;
+    private AuthService $authService;
 
-    public function __construct(ReservaService $reservaService)
+    public function __construct(ReservaService $reservaService, AuthService $authService)
     {
         $this->reservaService = $reservaService;
+        $this->authService = $authService;
     }
 
     public function getList()
     {
         try {
+            // Verificar autenticación
+            if (!$this->authService->isAuthenticated()) {
+                $this->response->setStatusCode(401);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'No autenticado'
+                ]);
+            }
 
             $reservas = $this->reservaService->getAllReservas();
             return new JsonModel([
@@ -36,9 +47,19 @@ class ReservaController extends AbstractRestfulController
             ]);
         }
     }
+
     public function get($id)
     {
         try {
+            // Verificar autenticación
+            if (!$this->authService->isAuthenticated()) {
+                $this->response->setStatusCode(401);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'No autenticado'
+                ]);
+            }
+
             if (!is_numeric($id)) {
                 $this->response->setStatusCode(400);
                 return new JsonModel([
@@ -73,8 +94,25 @@ class ReservaController extends AbstractRestfulController
     public function create($data)
     {
         try {
+            // Verificar autenticación y permisos de administrador
+            if (!$this->authService->isAuthenticated()) {
+                $this->response->setStatusCode(401);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'No autenticado'
+                ]);
+            }
+
+            if (!$this->authService->isAdmin()) {
+                $this->response->setStatusCode(403);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Acceso denegado. Requiere permisos de administrador.'
+                ]);
+            }
+
             error_log("=== INICIO CREATE RESERVA ===");
-            
+
             $data = json_decode($this->getRequest()->getContent(), true);
             error_log("Datos recibidos: " . json_encode($data));
 
@@ -98,16 +136,73 @@ class ReservaController extends AbstractRestfulController
             }
 
             return new JsonModel($resultado);
-            
+
         } catch (\Exception $e) {
             error_log("EXCEPCIÓN: " . $e->getMessage());
             error_log("TRACE: " . $e->getTraceAsString());
-            
+
             $this->response->setStatusCode(500);
             return new JsonModel([
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage(),
                 'trace' => $e->getTraceAsString() // Solo para desarrollo
+            ]);
+        }
+    }
+
+    public function delete($id)
+    {
+        try {
+            // Verificar autenticación y permisos de administrador
+            if (!$this->authService->isAuthenticated()) {
+                $this->response->setStatusCode(401);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'No autenticado'
+                ]);
+            }
+
+            if (!$this->authService->isAdmin()) {
+                $this->response->setStatusCode(403);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Acceso denegado. Requiere permisos de administrador.'
+                ]);
+            }
+
+            if (!is_numeric($id)) {
+                $this->response->setStatusCode(400);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'ID inválido'
+                ]);
+            }
+
+            // Verificar que la reserva existe antes de intentar eliminarla
+            $reserva = $this->reservaService->getReservaById((int) $id);
+
+            if (!$reserva) {
+                $this->response->setStatusCode(404);
+                return new JsonModel([
+                    'success' => false,
+                    'message' => 'Reserva no encontrada'
+                ]);
+            }
+
+            // Llamar al servicio para eliminar la reserva
+            $resultado = $this->reservaService->deleteReserva((int) $id);
+
+            if (!$resultado['success']) {
+                $this->response->setStatusCode(400);
+            }
+
+            return new JsonModel($resultado);
+
+        } catch (\Exception $e) {
+            $this->response->setStatusCode(500);
+            return new JsonModel([
+                'success' => false,
+                'message' => 'Error al eliminar reserva: ' . $e->getMessage()
             ]);
         }
     }

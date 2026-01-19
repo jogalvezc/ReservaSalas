@@ -34,6 +34,28 @@ return [
                     ],
                 ],
             ],
+            'login' => [
+                'type'    => Literal::class,
+                'options' => [
+                    'route'    => '/login',
+                    'defaults' => [
+                        'controller' => Controller\IndexController::class,
+                        'action'     => 'login',
+                    ],
+                ],
+            ],
+            'api-auth' => [
+                'type'    => Segment::class,
+                'options' => [
+                    'route'    => '/api/auth/:action',
+                    'defaults' => [
+                        'controller' => Controller\Api\AuthController::class,
+                    ],
+                    'constraints' => [
+                        'action' => '(login|logout|me)',
+                    ],
+                ],
+            ],
             'test-db' => [
                 'type'    => Literal::class,
                 'options' => [
@@ -92,8 +114,17 @@ return [
     ],
     'controllers' => [
         'factories' => [
-            Controller\IndexController::class => InvokableFactory::class,
+            Controller\IndexController::class => function($container) {
+                return new Controller\IndexController(
+                    $container->get(Service\AuthService::class)
+                );
+            },
             'Application\\Controller\\Api\\ReservaViewController' => InvokableFactory::class,
+            Controller\Api\AuthController::class => function($container) {
+                return new Controller\Api\AuthController(
+                    $container->get(Service\AuthService::class)
+                );
+            },
             TestDbController::class => function ($container) {
                 return new TestDbController(
                     $container->get(\Laminas\Db\Adapter\Adapter::class)
@@ -106,15 +137,26 @@ return [
             },
             Controller\Api\SalaController::class => function($container) {
                 return new Controller\Api\SalaController(
-                    $container->get(Service\SalaService::class)
+                    $container->get(Service\SalaService::class),
+                    $container->get(Service\AuthService::class)
                 );
             },
             Controller\Api\ReservaController::class => function($container) {
                 return new Controller\Api\ReservaController(
-                    $container->get(Service\ReservaService::class)
+                    $container->get(Service\ReservaService::class),
+                    $container->get(Service\AuthService::class)
                 );
             },
 
+        ],
+    ],
+    'service_manager' => [
+        'factories' => [
+            Service\AuthService::class => function($container) {
+                return new Service\AuthService(
+                    $container->get(Model\Dao\UsuarioDao::class)
+                );
+            },
         ],
     ],
     'view_manager' => [
@@ -126,6 +168,7 @@ return [
         'template_map' => [
             'layout/layout'           => __DIR__ . '/../view/layout/layout.phtml',
             'application/index/index' => __DIR__ . '/../view/application/index/index.phtml',
+            'application/index/login' => __DIR__ . '/../view/application/auth/login.phtml',
             'error/404'               => __DIR__ . '/../view/error/404.phtml',
             'error/index'             => __DIR__ . '/../view/error/index.phtml',
         ],

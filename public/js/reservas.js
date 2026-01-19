@@ -78,12 +78,12 @@ const Validador = {
         hoy.setHours(0, 0, 0, 0);
         return fechaSeleccionada >= hoy;
     },
-    
+
     duracion(i, f) {
         const d = Utils.horaAMinutos(f) - Utils.horaAMinutos(i);
         return { valido: d >= CONFIG.DURACION_MINIMA && d <= CONFIG.DURACION_MAXIMA, duracion: d };
     },
-    
+
     validar(datos) {
         const e = [];
         if (!datos.id_sala) e.push('Seleccione sala');
@@ -137,7 +137,7 @@ const Salas = {
             this.msg(container, 'Error cargando');
         }
     },
-    
+
     render(container, salas) {
         const tpl = Utils.$('tpl-sala');
         if (!tpl) return;
@@ -170,7 +170,7 @@ const Salas = {
             container.appendChild(clone);
         });
     },
-    
+
     llenarSelect(salas) {
         const sel = Utils.$('sala'), tpl = Utils.$('tpl-option');
         if (!sel || !tpl) return;
@@ -272,17 +272,17 @@ const Salas = {
 const Reservas = {
     calendar: null,
     seleccionada: null,
-    
+
     init() {
         this.initCalendario();
         this.initFormulario();
         this.initEventos();
     },
-    
+
     initCalendario() {
         const el = Utils.$('calendar');
         if (!el || typeof FullCalendar === 'undefined') return;
-        
+
         this.calendar = new FullCalendar.Calendar(el, {
             initialView: 'dayGridMonth',
             locale: 'es',
@@ -299,7 +299,7 @@ const Reservas = {
         });
         this.calendar.render();
     },
-    
+
     async cargarEventos(ok, fail) {
         try {
             const res = await API.get(CONFIG.API.reservas);
@@ -314,7 +314,7 @@ const Reservas = {
             })));
         } catch { fail(); }
     },
-    
+
     abrirModal(fecha) {
         const modal = Utils.$('modalReserva');
         if (!modal) return;
@@ -322,7 +322,7 @@ const Reservas = {
         if (f) f.value = fecha || new Date().toISOString().split('T')[0];
         new bootstrap.Modal(modal).show();
     },
-    
+
     verDetalle(ev) {
         const p = ev.extendedProps;
         this.seleccionada = p.id;
@@ -332,7 +332,7 @@ const Reservas = {
         Utils.$('detalle-horario').textContent = `${ev.startStr.split('T')[1]?.slice(0,5)} - ${ev.endStr.split('T')[1]?.slice(0,5)}`;
         new bootstrap.Modal(Utils.$('modalDetallesReserva')).show();
     },
-    
+
     initFormulario() {
         const form = Utils.$('formReserva');
         if (!form) return;
@@ -377,9 +377,29 @@ const Reservas = {
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            // Obtener el ID del usuario actual desde el servidor (esto puede necesitar ajustes según tu implementación)
+            // Por ahora, usaremos una llamada a la API para obtener los datos del usuario actual
+            let userId = 1; // Valor por defecto temporal
+
+            try {
+                const userResponse = await fetch('/api/auth/me');
+                const userData = await userResponse.json();
+
+                if (userData.success) {
+                    userId = userData.data.id_usuario;
+                } else {
+                    Utils.toast('Error obteniendo datos de usuario', 'danger');
+                    return;
+                }
+            } catch (error) {
+                Utils.toast('Error de conexión al obtener datos de usuario', 'danger');
+                return;
+            }
+
             const datos = {
                 id_sala: +Utils.$('sala')?.value,
-                id_usuario: 1,
+                id_usuario: userId,
                 fecha: Utils.$('fecha')?.value,
                 hora_inicio: Utils.$('hora_inicio')?.value + ':00',
                 hora_fin: Utils.$('hora_fin')?.value + ':00'
@@ -402,7 +422,7 @@ const Reservas = {
             }
         });
     },
-    
+
     initEventos() {
         Utils.$('btnEliminarReserva')?.addEventListener('click', async () => {
             if (!this.seleccionada || !confirm('¿Eliminar reserva?')) return;
@@ -415,13 +435,13 @@ const Reservas = {
                 Utils.toast('Error al eliminar', 'danger');
             }
         });
-        
+
         Utils.$('btn-refresh')?.addEventListener('click', () => {
             this.calendar?.refetchEvents();
             Salas.cargar();
             Utils.toast('Actualizado', 'success');
         });
-        
+
         Utils.$('btn-today')?.addEventListener('click', () => this.calendar?.today());
     }
 };

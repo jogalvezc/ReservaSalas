@@ -1,8 +1,8 @@
 <?php
 $this->headLink()->appendStylesheet($this->basePath('css/reservas.css'));
-// Defaults (serán reemplazados por el controller cuando haya autenticación)
-$userName = $this->layout()->userName ?? 'Admin';
-$userRole = $this->layout()->userRole ?? 'Administrador';
+// Usar los datos del usuario autenticado desde el layout
+$userName = $this->layout()->userName ?? 'Invitado';
+$userRole = $this->layout()->userRole ?? 'Sin Rol';
 $isAdmin = ($userRole === 'Administrador');
 ?>
 
