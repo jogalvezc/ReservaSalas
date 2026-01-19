@@ -1,68 +1,150 @@
 <?php
-/**
- * @var Laminas\View\Renderer\PhpRenderer $this
- */
+$this->headLink()->appendStylesheet($this->basePath('css/reservas.css'));
+// Defaults (serán reemplazados por el controller cuando haya autenticación)
+$userName = $this->layout()->userName ?? 'Admin';
+$userRole = $this->layout()->userRole ?? 'Administrador';
+$isAdmin = ($userRole === 'Administrador');
 ?>
-<div class="jumbotron">
-    <h1 class="display-4">Welcome to<br>Laminas MVC Skeleton Application</h1>
 
-    <p>
-        Congratulations! You have successfully installed the
-        <a href="https://github.com/laminas/laminas-mvc-skeleton" target="_blank">Laminas MVC Skeleton</a>.
-        This skeleton can serve as a simple starting point for you to begin
-        building your application on Laminas MVC.
-    </p>
-
-    <hr class="my-4">
-
-    <a class="btn btn-primary btn-lg" href="https://github.com/laminas" target="_blank">
-        Check Laminas on GitHub &raquo;
-    </a>
-</div>
-
-<div class="card-deck">
-    <div class="card">
-        <h2 class="card-header">Follow Development</h2>
-        <div class="card-body">
-            <p>
-                Laminas Project is under active development. If you are
-                interested in following the development, you can check
-                <a href="https://getlaminas.org/blog/">Laminas dev blog</a>,
-                and <a href="https://github.com/issues?utf8=%E2%9C%93&amp;q=is:issue+org:laminas">Laminas issue tracker</a>
-                (link requires a GitHub account). This is a great resource
-                for staying up to date with the latest developments!
-            </p>
-
-            <a class="btn btn-primary" href="https://getlaminas.org/" target="_blank">Laminas Project Portal &raquo;</a>
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body text-center py-3">
+                    <i class="bi bi-person-circle" style="font-size: 2.5rem; color: var(--brand-secondary);"></i>
+                    <h6 class="mb-1 mt-2"><?= $this->escapeHtml($userName) ?></h6>
+                    <span class="badge bg-primary"><?= $this->escapeHtml($userRole) ?></span>
+                </div>
+            </div>
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><i class="bi bi-clock text-primary me-2"></i><strong>08:00 - 19:00</strong></p>
+                    <ul class="list-unstyled small mb-3">
+                        <li><i class="bi bi-check text-success me-1"></i>Mínimo: 30 min</li>
+                        <li><i class="bi bi-check text-success me-1"></i>Máximo: 5.5 horas</li>
+                    </ul>
+                    <?php if ($isAdmin): ?>
+                    <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#modalReserva">
+                        <i class="bi bi-plus-circle me-2"></i>Nueva Reserva
+                    </button>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="bi bi-building me-2"></i>Salas</h6>
+                </div>
+                <div class="card-body" id="lista-salas">
+                    <div class="text-center text-muted py-3">
+                        <div class="spinner-border spinner-border-sm"></div>
+                        <small class="ms-2">Cargando...</small>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-
-    <div class="card">
-        <h2 class="card-header">Discover Modules</h2>
-        <div class="card-body">
-            <p>
-                Laminas MVC is a modular application.
-                You can find multiple compatible modules on packagist.
-            </p>
-
-            <a class="btn btn-primary" href="https://packagist.org/?tags=module~zf2~zendframework~zend%20framework~zend%20framework%202~zf3~zf~zend~laminas" target="_blank">
-                Explore Laminas Modules &raquo;
-            </a>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2 class="card-header">Help &amp; Support</h2>
-        <div class="card-body">
-            <p>
-                If you need any help or support while developing with Laminas,
-                you may reach us via <a href="https://laminas.dev/chat">chat</a> or
-                <a href="https://discourse.laminas.dev">forum</a>.
-                We'd love to hear any questions or feedback you may have
-                regarding any release.
-            </p>
-
-            <a class="btn btn-primary" href="https://laminas.dev/chat" target="_blank">Ping us on chat &raquo;</a>
+        <div class="col-lg-9 col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-calendar3 text-primary me-2"></i>Calendario</h5>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" id="btn-refresh" title="Actualizar"><i class="bi bi-arrow-clockwise"></i></button>
+                        <button class="btn btn-outline-primary" id="btn-today" title="Hoy"><i class="bi bi-calendar-date"></i></button>
+                    </div>
+                </div>
+                <div class="card-body"><div id="calendar"></div></div>
+            </div>
         </div>
     </div>
 </div>
+
+<?php if ($isAdmin): ?>
+<div class="modal fade" id="modalReserva" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Nueva Reserva</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formReserva">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Sala *</label>
+                        <select class="form-select" id="sala" required><option value="">Seleccione sala</option></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fecha *</label>
+                        <input type="date" class="form-control" id="fecha" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Inicio *</label>
+                            <input type="time" class="form-control" id="hora_inicio" step="1800" min="08:00" max="19:00" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Fin *</label>
+                            <input type="time" class="form-control" id="hora_fin" step="1800" min="08:00" max="19:00" required>
+                        </div>
+                    </div>
+                    <div class="alert alert-info py-2 mt-3" id="info-duracion" style="display:none">
+                        <small><i class="bi bi-clock me-1"></i><span id="duracion-texto"></span></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<div class="modal fade" id="modalDetallesReserva" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-calendar-event me-2"></i>Detalle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Sala:</strong> <span id="detalle-sala"></span></p>
+                <p><strong>Usuario:</strong> <span id="detalle-usuario"></span></p>
+                <p><strong>Fecha:</strong> <span id="detalle-fecha"></span></p>
+                <p><strong>Horario:</strong> <span id="detalle-horario"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-danger" id="btnEliminarReserva"><i class="bi bi-trash me-1"></i>Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<template id="tpl-sala">
+    <div class="sala-item">
+        <div class="sala-icon"><i class="bi bi-building"></i></div>
+        <div class="sala-info"><p class="sala-name"></p><p class="sala-capacity"></p></div>
+        <div class="sala-status"></div>
+    </div>
+</template>
+
+<template id="tpl-msg"><p class="text-muted text-center py-3"></p></template>
+
+<template id="tpl-option"><option></option></template>
+
+<template id="tpl-toast">
+    <div class="toast align-items-center border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body"><i class="bi me-2"></i><span class="msg"></span></div>
+            <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="<?= $this->basePath('js/reservas.js') ?>"></script>

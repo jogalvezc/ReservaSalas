@@ -8,7 +8,8 @@ use Laminas\Db\Adapter\AdapterServiceFactory;
 return [
     'db' => [
         'driver'   => 'Pdo_Mysql',
-        'hostname' => 'localhost',
+        'host'     => 'localhost',           
+        'port'     => '3306',
         'database' => 'reserva_salas',
         'username' => 'root',
         'password' => '',

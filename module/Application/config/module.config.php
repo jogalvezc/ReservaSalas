@@ -44,16 +44,6 @@ return [
                     ],
                 ],
             ],
-            'reservas' => [
-                'type' => 'Literal',
-                'options' => [
-                    'route' => '/reservas',
-                    'defaults' => [
-                        'controller' => 'Application\\Controller\\Api\\ReservaViewController',
-                        'action' => 'index',
-                    ],
-                ],
-            ],
             'api-reservas' => [
                 'type'    => Segment::class,
                 'options' => [

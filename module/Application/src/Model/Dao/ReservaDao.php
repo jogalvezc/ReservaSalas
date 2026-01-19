@@ -203,4 +203,23 @@ class ReservaDao
             return false;
         }
     }
+
+    /**
+     * Eliminar una reserva por ID
+     */
+    public function deleteReserva(int $id): bool
+    {
+        $sql = 'DELETE FROM reservas WHERE id_reserva = ?';
+
+        try {
+            $statement = $this->adapter->createStatement($sql);
+            $result = $statement->execute([$id]);
+            
+            return $result->getAffectedRows() > 0;
+
+        } catch (\Throwable $e) {
+            error_log('Error al eliminar reserva: ' . $e->getMessage());
+            return false;
+        }
+    }
 }

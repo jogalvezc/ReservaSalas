@@ -1,8 +1,219 @@
-<h2>Reservas</h2>
+<?php
+/**
+ * Vista de Reservas - Calendario profesional
+ * 
+ * @var Laminas\View\Renderer\PhpRenderer $this
+ */
 
-<button id="btnReservas">Obtener reservas</button>
+// Agregar CSS externos
+$this->headLink()
+    ->appendStylesheet($this->basePath('css/reservas.css'));
 
-<div id="calendar"></div>
+// Variables del usuario (temporales)
+$userRole = $this->layout()->userRole ?? 'Administrador';
+$isAdmin = ($userRole === 'Administrador');
+$userName = $this->layout()->userName ?? 'Admin';
+?>
 
-<link rel="stylesheet" href="/css/calendar.css">
-<script src="/js/reservas.js"></script>
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar de Información -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <!-- Card de Bienvenida -->
+            <div class="card shadow-sm mb-3 animate-slide-up">
+                <div class="card-body text-center py-4">
+                    <div class="user-avatar-lg mx-auto mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 3rem; color: var(--brand-secondary);"></i>
+                    </div>
+                    <h5 class="mb-1"><?= $this->escapeHtml($userName ?: 'Bienvenido') ?></h5>
+                    <span class="badge bg-primary"><?= $this->escapeHtml($userRole) ?></span>
+                </div>
+            </div>
+
+            <!-- Card de Información -->
+            <div class="card shadow-sm mb-3 animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-muted small text-uppercase mb-2">Horarios de Reserva</h6>
+                        <p class="mb-0">
+                            <i class="bi bi-clock text-primary me-2"></i>
+                            <strong>08:00 - 19:00</strong> horas
+                        </p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-muted small text-uppercase mb-2">Duración</h6>
+                        <ul class="list-unstyled small mb-0">
+                            <li><i class="bi bi-check text-success me-1"></i> Mínimo: 30 minutos</li>
+                            <li><i class="bi bi-check text-success me-1"></i> Máximo: 5.5 horas</li>
+                            <li><i class="bi bi-check text-success me-1"></i> Intervalos: 30 minutos</li>
+                        </ul>
+                    </div>
+                    
+                    <?php if ($isAdmin): ?>
+                    <hr>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalReserva">
+                            <i class="bi bi-plus-circle me-2"></i>Nueva Reserva
+                        </button>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <!-- Lista de Salas -->
+            <div class="card shadow-sm animate-slide-up" style="animation-delay: 0.2s;">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="bi bi-building me-2"></i>Salas Disponibles</h6>
+                </div>
+                <div class="card-body" id="lista-salas">
+                    <div class="text-center text-muted py-3">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <small>Cargando salas...</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Calendario Principal -->
+        <div class="col-lg-9 col-md-8">
+            <div class="card shadow-sm animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar3 text-primary me-2"></i>Calendario de Reservas
+                    </h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary" id="btn-refresh" title="Actualizar">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btn-today" title="Ir a Hoy">
+                            <i class="bi bi-calendar-date"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php if ($isAdmin): ?>
+<!-- Modal Nueva Reserva -->
+<div class="modal fade" id="modalReserva" tabindex="-1" aria-labelledby="modalReservaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalReservaLabel">
+                    <i class="bi bi-plus-circle me-2"></i>Nueva Reserva
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formReserva" novalidate>
+                <div class="modal-body">
+                    <!-- Sala -->
+                    <div class="mb-3">
+                        <label for="sala" class="form-label">
+                            Sala <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="sala" name="id_sala" required>
+                            <option value="">Seleccione una sala</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Fecha -->
+                    <div class="mb-3">
+                        <label for="fecha" class="form-label">
+                            Fecha <span class="text-danger">*</span>
+                        </label>
+                        <input type="date" class="form-control" id="fecha" name="fecha" required>
+                    </div>
+                    
+                    <!-- Horarios -->
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="hora_inicio" class="form-label">
+                                    Hora Inicio <span class="text-danger">*</span>
+                                </label>
+                                <input type="time" class="form-control" id="hora_inicio" name="hora_inicio" 
+                                       step="1800" min="08:00" max="19:00" required>
+                                <small class="text-muted">Intervalos de 30 min</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="hora_fin" class="form-label">
+                                    Hora Fin <span class="text-danger">*</span>
+                                </label>
+                                <input type="time" class="form-control" id="hora_fin" name="hora_fin" 
+                                       step="1800" min="08:00" max="19:00" required>
+                                <small class="text-muted">Intervalos de 30 min</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Info Duración -->
+                    <div class="alert alert-info py-2" id="info-duracion" style="display: none;">
+                        <small>
+                            <i class="bi bi-clock me-1"></i>
+                            <span id="duracion-texto"></span>
+                        </small>
+                    </div>
+                    
+                    <!-- Error -->
+                    <div class="alert alert-danger py-2" id="error-reserva" style="display: none;">
+                        <small>
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            <span id="error-texto"></span>
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>Crear Reserva
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<!-- Modal Detalles -->
+<div class="modal fade" id="modalDetallesReserva" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-calendar-event me-2"></i>Detalle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Sala:</strong> <span id="detalle-sala"></span></p>
+                <p><strong>Usuario:</strong> <span id="detalle-usuario"></span></p>
+                <p><strong>Fecha:</strong> <span id="detalle-fecha"></span></p>
+                <p><strong>Horario:</strong> <span id="detalle-horario"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-danger" id="btnEliminarReserva"><i class="bi bi-trash me-1"></i>Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="<?= $this->basePath('js/reservas.js') ?>"></script>

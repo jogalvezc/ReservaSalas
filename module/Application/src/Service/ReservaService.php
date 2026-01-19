@@ -195,4 +195,33 @@ class ReservaService
     {
         return preg_match('/^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/', $hora) === 1;
     }
+
+    /**
+     * Eliminar una reserva por ID
+     */
+    public function deleteReserva(int $id): array
+    {
+        // Verificar que la reserva existe
+        $reserva = $this->reservaDao->findById($id);
+        
+        if (!$reserva) {
+            return [
+                'success' => false,
+                'message' => 'Reserva no encontrada'
+            ];
+        }
+
+        // Eliminar la reserva
+        if ($this->reservaDao->deleteReserva($id)) {
+            return [
+                'success' => true,
+                'message' => 'Reserva eliminada correctamente'
+            ];
+        }
+
+        return [
+            'success' => false,
+            'message' => 'Error al eliminar la reserva'
+        ];
+    }
 }

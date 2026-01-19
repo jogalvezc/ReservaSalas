@@ -1,138 +1,290 @@
-document.getElementById('btnReservas').addEventListener('click', async () => {
-    try {
-        console.log('Botón "Obtener reservas" clickeado');
+/**
+ * Sistema de Reserva de Salas
+ */
 
-        const response = await fetch('/api/reservas', {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+// Configuración
+const CONFIG = {
+    HORA_INICIO: '08:00',
+    HORA_FIN: '19:00',
+    HORA_INICIO_MINUTES: 480,
+    HORA_FIN_MINUTES: 1140,
+    DURACION_MINIMA: 30,
+    DURACION_MAXIMA: 330,
+    INTERVALO: 30,
+    API: { reservas: '/api/reservas', salas: '/api/salas' }
+};
+
+const SALA_COLORS = ['#3182ce', '#38a169', '#d69e2e', '#e53e3e', '#805ad5', '#00b5d8', '#ed8936', '#667eea'];
+
+// Utilidades
+const Utils = {
+    horaAMinutos: (h) => h ? h.split(':').reduce((a, b) => a * 60 + +b, 0) : 0,
+    formatearDuracion: (m) => m < 60 ? `${m} min` : `${Math.floor(m/60)}h ${m%60 ? m%60 + 'min' : ''}`,
+    $(id) { return document.getElementById(id); },
+    
+    toast(msg, tipo = 'info') {
+        const container = this.$('toast-container');
+        const tpl = this.$('tpl-toast');
+        if (!container || !tpl) return;
+        
+        const icons = { success: 'check-circle', danger: 'exclamation-triangle', info: 'info-circle' };
+        const clone = tpl.content.cloneNode(true);
+        const toast = clone.querySelector('.toast');
+        
+        toast.classList.add('text-white', `bg-${tipo}`);
+        toast.querySelector('.bi').classList.add(`bi-${icons[tipo]}`);
+        toast.querySelector('.msg').textContent = msg;
+        
+        container.appendChild(clone);
+        new bootstrap.Toast(toast, { delay: 4000 }).show();
+        toast.addEventListener('hidden.bs.toast', () => toast.remove());
+    }
+};
+
+// API
+const API = {
+    async request(method, url, data) {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (data) opts.body = JSON.stringify(data);
+        return (await fetch(url, opts)).json();
+    },
+    get: (url) => API.request('GET', url),
+    post: (url, data) => API.request('POST', url, data),
+    delete: (url) => API.request('DELETE', url)
+};
+
+// Validador
+const Validador = {
+    horarioValido: (h) => Utils.horaAMinutos(h) >= CONFIG.HORA_INICIO_MINUTES && Utils.horaAMinutos(h) <= CONFIG.HORA_FIN_MINUTES,
+    ordenValido: (i, f) => Utils.horaAMinutos(f) > Utils.horaAMinutos(i),
+    fechaValida: (f) => new Date(f) >= new Date(new Date().toDateString()),
+    
+    duracion(i, f) {
+        const d = Utils.horaAMinutos(f) - Utils.horaAMinutos(i);
+        return { valido: d >= CONFIG.DURACION_MINIMA && d <= CONFIG.DURACION_MAXIMA, duracion: d };
+    },
+    
+    validar(datos) {
+        const e = [];
+        if (!datos.id_sala) e.push('Seleccione sala');
+        if (!datos.fecha) e.push('Seleccione fecha');
+        else if (!this.fechaValida(datos.fecha)) e.push('Fecha pasada');
+        if (!datos.hora_inicio || !this.horarioValido(datos.hora_inicio)) e.push('Hora inicio inválida');
+        if (!datos.hora_fin || !this.horarioValido(datos.hora_fin)) e.push('Hora fin inválida');
+        if (datos.hora_inicio && datos.hora_fin) {
+            if (!this.ordenValido(datos.hora_inicio, datos.hora_fin)) e.push('Hora fin debe ser posterior');
+            else if (!this.duracion(datos.hora_inicio, datos.hora_fin).valido) e.push('Duración inválida (30min - 5.5h)');
+        }
+        return { valido: !e.length, errores: e };
+    }
+};
+
+// Módulo Salas
+const Salas = {
+    cache: [],
+    
+    msg(container, texto) {
+        const tpl = Utils.$('tpl-msg');
+        if (!tpl) return;
+        const clone = tpl.content.cloneNode(true);
+        clone.querySelector('p').textContent = texto;
+        container.innerHTML = '';
+        container.appendChild(clone);
+    },
+    
+    async cargar() {
+        const container = Utils.$('lista-salas');
+        if (!container) return;
+        
+        try {
+            const res = await API.get(CONFIG.API.salas);
+            if (!res.success) throw new Error();
+            
+            this.cache = res.data;
+            this.render(container, res.data.filter(s => s.activa));
+            this.llenarSelect(res.data.filter(s => s.activa));
+        } catch { 
+            this.msg(container, 'Error cargando');
+        }
+    },
+    
+    render(container, salas) {
+        const tpl = Utils.$('tpl-sala');
+        if (!tpl) return;
+        
+        container.innerHTML = '';
+        
+        if (!salas.length) {
+            this.msg(container, 'Sin salas');
+            return;
+        }
+        
+        salas.forEach((s, i) => {
+            const clone = tpl.content.cloneNode(true);
+            const item = clone.querySelector('.sala-item');
+            
+            item.dataset.id = s.id_sala;
+            item.querySelector('.sala-icon').style.background = SALA_COLORS[i % SALA_COLORS.length];
+            item.querySelector('.sala-name').textContent = s.nombre;
+            item.querySelector('.sala-capacity').textContent = `${s.capacidad} pers.`;
+            
+            container.appendChild(clone);
         });
-
-        console.log('Estado de la respuesta:', response.status);
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        // Antes de parsear como JSON, vamos a ver qué tipo de contenido recibimos
-        const contentType = response.headers.get('content-type');
-        console.log('Tipo de contenido:', contentType);
-
-        if (!contentType || !contentType.includes('application/json')) {
-            const textResponse = await response.text();
-            console.error('Respuesta recibida (no JSON):', textResponse);
-            throw new Error('La respuesta no es JSON válido');
-        }
-
-        const resp = await response.json();
-        console.log('Datos recibidos:', resp);
-
-        if (resp.success) {
-            renderCalendar(resp.data);
-        } else {
-            console.error('Error en la respuesta:', resp.message);
-            alert('Error al cargar reservas: ' + (resp.message || ''));
-        }
-    } catch (error) {
-        console.error('Error al obtener reservas:', error);
-        alert('Error al conectar con el servidor. Revisa la consola para más detalles.');
-    }
-});
-
-function renderCalendar(reservas) {
-    const calendar = document.getElementById('calendar');
-    calendar.innerHTML = '';
-
-    if (!reservas || !Array.isArray(reservas) || reservas.length === 0) {
-        calendar.innerHTML = '<p>No hay reservas disponibles</p>';
-        return;
-    }
-
-    // Obtener el mes y año actual o usar el primer registro como referencia
-    const today = new Date();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
-
-    // Crear el calendario
-    const calendarHtml = createCalendar(currentMonth, currentYear, reservas);
-    calendar.innerHTML = calendarHtml;
-}
-
-function createCalendar(month, year, reservas) {
-    const monthNames = [
-        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    ];
-
-    // Crear el encabezado del calendario
-    let html = `
-        <div class="calendar-container">
-            <h3>${monthNames[month]} ${year}</h3>
-            <div class="weekdays">
-                <div class="weekday">Dom</div>
-                <div class="weekday">Lun</div>
-                <div class="weekday">Mar</div>
-                <div class="weekday">Mié</div>
-                <div class="weekday">Jue</div>
-                <div class="weekday">Vie</div>
-                <div class="weekday">Sáb</div>
-            </div>
-            <div class="days-grid">
-    `;
-
-    // Obtener el primer día del mes y el número de días en el mes
-    const firstDay = new Date(year, month, 1).getDay(); // 0 = Domingo, 1 = Lunes, etc.
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    // Rellenar los días vacíos antes del primer día del mes
-    for (let i = 0; i < firstDay; i++) {
-        html += '<div class="day empty"></div>';
-    }
-
-    // Agregar cada día del mes
-    for (let day = 1; day <= daysInMonth; day++) {
-        const currentDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-        // Buscar reservas para esta fecha
-        const dayReservas = reservas.filter(reserva => {
-            // Comparar la fecha de la reserva con la fecha actual
-            const reservaDate = reserva.fecha_inicio || reserva.fecha || null;
-            // Convertir a formato YYYY-MM-DD si es necesario
-            if (reservaDate) {
-                const dateObj = new Date(reservaDate);
-                const formattedDate = dateObj.toISOString().split('T')[0];
-                return formattedDate === currentDate;
-            }
-            return false;
+    },
+    
+    llenarSelect(salas) {
+        const sel = Utils.$('sala'), tpl = Utils.$('tpl-option');
+        if (!sel || !tpl) return;
+        
+        // Mantener primera opción del HTML
+        while (sel.options.length > 1) sel.remove(1);
+        
+        salas.forEach(s => {
+            const clone = tpl.content.cloneNode(true);
+            const opt = clone.querySelector('option');
+            opt.value = s.id_sala;
+            opt.textContent = `${s.nombre} (${s.capacidad})`;
+            sel.appendChild(clone);
         });
+    }
+};
 
-        // Determinar si hay reservas en este día
-        const hasReservas = dayReservas.length > 0;
-        const dayClass = hasReservas ? 'day has-reservas' : 'day';
-
-        html += `<div class="${dayClass}" data-date="${currentDate}">
-                    <div class="day-number">${day}</div>`;
-
-        if (hasReservas) {
-            html += '<div class="reservas-list">';
-            dayReservas.forEach(reserva => {
-                html += `<div class="reserva-item">
-                            <div class="reserva-sala">${reserva.sala?.nombre || 'Sala N/A'}</div>
-                            <div class="reserva-hora">${reserva.hora_inicio || 'N/A'} - ${reserva.hora_fin || 'N/A'}</div>
-                            <div class="reserva-usuario">${reserva.usuario?.username || 'Usuario N/A'}</div>
-                         </div>`;
+// Módulo Reservas
+const Reservas = {
+    calendar: null,
+    seleccionada: null,
+    
+    init() {
+        this.initCalendario();
+        this.initFormulario();
+        this.initEventos();
+    },
+    
+    initCalendario() {
+        const el = Utils.$('calendar');
+        if (!el || typeof FullCalendar === 'undefined') return;
+        
+        this.calendar = new FullCalendar.Calendar(el, {
+            initialView: 'dayGridMonth',
+            locale: 'es',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+            buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día' },
+            slotMinTime: CONFIG.HORA_INICIO,
+            slotMaxTime: CONFIG.HORA_FIN,
+            slotDuration: '00:30:00',
+            allDaySlot: false,
+            eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+            events: (_, ok, fail) => this.cargarEventos(ok, fail),
+            dateClick: (i) => this.abrirModal(i.dateStr),
+            eventClick: (i) => this.verDetalle(i.event)
+        });
+        this.calendar.render();
+    },
+    
+    async cargarEventos(ok, fail) {
+        try {
+            const res = await API.get(CONFIG.API.reservas);
+            if (!res.success) return fail();
+            ok(res.data.map((r, i) => ({
+                id: r.id_reserva,
+                title: `${r.sala?.nombre} - ${r.usuario?.username}`,
+                start: `${r.fecha}T${r.hora_inicio}`,
+                end: `${r.fecha}T${r.hora_fin}`,
+                backgroundColor: SALA_COLORS[(r.sala?.id_sala || i) % SALA_COLORS.length],
+                extendedProps: { id: r.id_reserva, sala: r.sala, usuario: r.usuario }
+            })));
+        } catch { fail(); }
+    },
+    
+    abrirModal(fecha) {
+        const modal = Utils.$('modalReserva');
+        if (!modal) return;
+        const f = Utils.$('fecha');
+        if (f) f.value = fecha || new Date().toISOString().split('T')[0];
+        new bootstrap.Modal(modal).show();
+    },
+    
+    verDetalle(ev) {
+        const p = ev.extendedProps;
+        this.seleccionada = p.id;
+        Utils.$('detalle-sala').textContent = p.sala?.nombre || '-';
+        Utils.$('detalle-usuario').textContent = p.usuario?.username || '-';
+        Utils.$('detalle-fecha').textContent = ev.startStr.split('T')[0];
+        Utils.$('detalle-horario').textContent = `${ev.startStr.split('T')[1]?.slice(0,5)} - ${ev.endStr.split('T')[1]?.slice(0,5)}`;
+        new bootstrap.Modal(Utils.$('modalDetallesReserva')).show();
+    },
+    
+    initFormulario() {
+        const form = Utils.$('formReserva');
+        if (!form) return;
+        
+        const fecha = Utils.$('fecha');
+        if (fecha) fecha.min = fecha.value = new Date().toISOString().split('T')[0];
+        
+        ['hora_inicio', 'hora_fin'].forEach(id => {
+            Utils.$(id)?.addEventListener('change', () => {
+                const hi = Utils.$('hora_inicio')?.value, hf = Utils.$('hora_fin')?.value;
+                const info = Utils.$('info-duracion'), txt = Utils.$('duracion-texto');
+                if (hi && hf && Validador.ordenValido(hi, hf)) {
+                    const d = Validador.duracion(hi, hf);
+                    if (d.valido && info && txt) {
+                        txt.textContent = `Duración: ${Utils.formatearDuracion(d.duracion)}`;
+                        info.style.display = 'block';
+                    }
+                }
             });
-            html += '</div>';
-        }
-
-        html += '</div>';
+        });
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const datos = {
+                id_sala: +Utils.$('sala')?.value,
+                id_usuario: 1,
+                fecha: Utils.$('fecha')?.value,
+                hora_inicio: Utils.$('hora_inicio')?.value + ':00',
+                hora_fin: Utils.$('hora_fin')?.value + ':00'
+            };
+            
+            const v = Validador.validar(datos);
+            if (!v.valido) return Utils.toast(v.errores.join('. '), 'danger');
+            
+            const res = await API.post(CONFIG.API.reservas, datos);
+            if (res.success) {
+                bootstrap.Modal.getInstance(Utils.$('modalReserva'))?.hide();
+                Utils.toast('Reserva creada', 'success');
+                this.calendar?.refetchEvents();
+                form.reset();
+            } else {
+                Utils.toast(res.message || 'Error', 'danger');
+            }
+        });
+    },
+    
+    initEventos() {
+        Utils.$('btnEliminarReserva')?.addEventListener('click', async () => {
+            if (!this.seleccionada || !confirm('¿Eliminar reserva?')) return;
+            const res = await API.delete(`${CONFIG.API.reservas}/${this.seleccionada}`);
+            if (res.success) {
+                bootstrap.Modal.getInstance(Utils.$('modalDetallesReserva'))?.hide();
+                Utils.toast('Reserva eliminada', 'success');
+                this.calendar?.refetchEvents();
+            } else {
+                Utils.toast('Error al eliminar', 'danger');
+            }
+        });
+        
+        Utils.$('btn-refresh')?.addEventListener('click', () => {
+            this.calendar?.refetchEvents();
+            Salas.cargar();
+            Utils.toast('Actualizado', 'success');
+        });
+        
+        Utils.$('btn-today')?.addEventListener('click', () => this.calendar?.today());
     }
+};
 
-    html += `
-            </div>
-        </div>
-    `;
-
-    return html;
-}
+// Inicialización
+document.addEventListener('DOMContentLoaded', () => {
+    Salas.cargar();
+    Reservas.init();
+});
