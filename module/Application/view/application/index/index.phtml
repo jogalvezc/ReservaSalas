@@ -34,8 +34,13 @@ $isAdmin = ($userRole === 'Administrador');
                 </div>
             </div>
             <div class="card shadow-sm">
-                <div class="card-header bg-secondary text-white">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="bi bi-building me-2"></i>Salas</h6>
+                    <?php if ($isAdmin): ?>
+                    <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#modalNuevaSala" title="Añadir sala">
+                        <i class="bi bi-plus-circle"></i>
+                    </button>
+                    <?php endif; ?>
                 </div>
                 <div class="card-body" id="lista-salas">
                     <div class="text-center text-muted py-3">
@@ -95,6 +100,35 @@ $isAdmin = ($userRole === 'Administrador');
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-primary">Crear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevaSala" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Nueva Sala</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formNuevaSala">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" class="form-control" id="nombre_sala" placeholder="Ej: Sala de Juntas" required minlength="3" maxlength="100">
+                        <small class="text-muted">Mínimo 3 caracteres, máximo 100</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Capacidad *</label>
+                        <input type="number" class="form-control" id="capacidad_sala" placeholder="Ej: 10" required min="1" max="1000">
+                        <small class="text-muted">Número de personas (1-1000)</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-secondary">Crear Sala</button>
                 </div>
             </form>
         </div>

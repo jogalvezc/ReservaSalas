@@ -92,7 +92,7 @@ const Validador = {
 // Módulo Salas
 const Salas = {
     cache: [],
-    
+
     msg(container, texto) {
         const tpl = Utils.$('tpl-msg');
         if (!tpl) return;
@@ -101,19 +101,24 @@ const Salas = {
         container.innerHTML = '';
         container.appendChild(clone);
     },
-    
+
+    init() {
+        this.cargar();
+        this.initFormulario();
+    },
+
     async cargar() {
         const container = Utils.$('lista-salas');
         if (!container) return;
-        
+
         try {
             const res = await API.get(CONFIG.API.salas);
             if (!res.success) throw new Error();
-            
+
             this.cache = res.data;
             this.render(container, res.data.filter(s => s.activa));
             this.llenarSelect(res.data.filter(s => s.activa));
-        } catch { 
+        } catch {
             this.msg(container, 'Error cargando');
         }
     },
@@ -145,16 +150,50 @@ const Salas = {
     llenarSelect(salas) {
         const sel = Utils.$('sala'), tpl = Utils.$('tpl-option');
         if (!sel || !tpl) return;
-        
+
         // Mantener primera opción del HTML
         while (sel.options.length > 1) sel.remove(1);
-        
+
         salas.forEach(s => {
             const clone = tpl.content.cloneNode(true);
             const opt = clone.querySelector('option');
             opt.value = s.id_sala;
             opt.textContent = `${s.nombre} (${s.capacidad})`;
             sel.appendChild(clone);
+        });
+    },
+
+    initFormulario() {
+        const form = Utils.$('formNuevaSala');
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const datos = {
+                nombre: Utils.$('nombre_sala')?.value.trim(),
+                capacidad: +Utils.$('capacidad_sala')?.value
+            };
+
+            // Validación básica del lado del cliente
+            if (!datos.nombre || datos.nombre.length < 3) {
+                return Utils.toast('El nombre debe tener al menos 3 caracteres', 'danger');
+            }
+            if (!datos.capacidad || datos.capacidad < 1 || datos.capacidad > 1000) {
+                return Utils.toast('La capacidad debe estar entre 1 y 1000', 'danger');
+            }
+
+            const res = await API.post(CONFIG.API.salas, datos);
+
+            if (res.success) {
+                bootstrap.Modal.getInstance(Utils.$('modalNuevaSala'))?.hide();
+                Utils.toast('Sala creada correctamente', 'success');
+                this.cargar();
+                form.reset();
+            } else {
+                const mensaje = res.errores ? Object.values(res.errores).join('. ') : res.message || 'Error al crear sala';
+                Utils.toast(mensaje, 'danger');
+            }
         });
     }
 };
@@ -295,6 +334,6 @@ const Reservas = {
 
 // Inicialización
 document.addEventListener('DOMContentLoaded', () => {
-    Salas.cargar();
+    Salas.init();
     Reservas.init();
 });
