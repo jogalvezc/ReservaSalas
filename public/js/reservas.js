@@ -57,7 +57,12 @@ const API = {
 const Validador = {
     horarioValido: (h) => Utils.horaAMinutos(h) >= CONFIG.HORA_INICIO_MINUTES && Utils.horaAMinutos(h) <= CONFIG.HORA_FIN_MINUTES,
     ordenValido: (i, f) => Utils.horaAMinutos(f) > Utils.horaAMinutos(i),
-    fechaValida: (f) => new Date(f) >= new Date(new Date().toDateString()),
+    fechaValida: (f) => {
+        const fechaSeleccionada = new Date(f + 'T00:00:00');
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        return fechaSeleccionada >= hoy;
+    },
     
     duracion(i, f) {
         const d = Utils.horaAMinutos(f) - Utils.horaAMinutos(i);
@@ -69,11 +74,16 @@ const Validador = {
         if (!datos.id_sala) e.push('Seleccione sala');
         if (!datos.fecha) e.push('Seleccione fecha');
         else if (!this.fechaValida(datos.fecha)) e.push('Fecha pasada');
-        if (!datos.hora_inicio || !this.horarioValido(datos.hora_inicio)) e.push('Hora inicio inválida');
-        if (!datos.hora_fin || !this.horarioValido(datos.hora_fin)) e.push('Hora fin inválida');
-        if (datos.hora_inicio && datos.hora_fin) {
-            if (!this.ordenValido(datos.hora_inicio, datos.hora_fin)) e.push('Hora fin debe ser posterior');
-            else if (!this.duracion(datos.hora_inicio, datos.hora_fin).valido) e.push('Duración inválida (30min - 5.5h)');
+
+        // Validar horas (aceptar formato HH:MM o HH:MM:SS)
+        const horaInicioSinSegundos = datos.hora_inicio ? datos.hora_inicio.substring(0, 5) : '';
+        const horaFinSinSegundos = datos.hora_fin ? datos.hora_fin.substring(0, 5) : '';
+
+        if (!horaInicioSinSegundos || !this.horarioValido(horaInicioSinSegundos)) e.push('Hora inicio inválida');
+        if (!horaFinSinSegundos || !this.horarioValido(horaFinSinSegundos)) e.push('Hora fin inválida');
+        if (horaInicioSinSegundos && horaFinSinSegundos) {
+            if (!this.ordenValido(horaInicioSinSegundos, horaFinSinSegundos)) e.push('Hora fin debe ser posterior');
+            else if (!this.duracion(horaInicioSinSegundos, horaFinSinSegundos).valido) e.push('Duración inválida (30min - 5.5h)');
         }
         return { valido: !e.length, errores: e };
     }
