@@ -10,7 +10,7 @@ const CONFIG = {
     HORA_FIN_MINUTES: 1140,
     DURACION_MINIMA: 30,
     DURACION_MAXIMA: 330,
-    INTERVALO: 30,
+    INTERVALO: 10,
     API: { reservas: '/api/reservas', salas: '/api/salas' }
 };
 
@@ -19,22 +19,36 @@ const SALA_COLORS = ['#3182ce', '#38a169', '#d69e2e', '#e53e3e', '#805ad5', '#00
 // Utilidades
 const Utils = {
     horaAMinutos: (h) => h ? h.split(':').reduce((a, b) => a * 60 + +b, 0) : 0,
+    minutosAHora: (m) => {
+        const horas = Math.floor(m / 60);
+        const mins = m % 60;
+        return `${String(horas).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+    },
     formatearDuracion: (m) => m < 60 ? `${m} min` : `${Math.floor(m/60)}h ${m%60 ? m%60 + 'min' : ''}`,
     $(id) { return document.getElementById(id); },
-    
+
+    generarOpcionesHora() {
+        const opciones = [];
+        for (let minutos = CONFIG.HORA_INICIO_MINUTES; minutos <= CONFIG.HORA_FIN_MINUTES; minutos += CONFIG.INTERVALO) {
+            const hora = this.minutosAHora(minutos);
+            opciones.push({ valor: hora, texto: hora });
+        }
+        return opciones;
+    },
+
     toast(msg, tipo = 'info') {
         const container = this.$('toast-container');
         const tpl = this.$('tpl-toast');
         if (!container || !tpl) return;
-        
+
         const icons = { success: 'check-circle', danger: 'exclamation-triangle', info: 'info-circle' };
         const clone = tpl.content.cloneNode(true);
         const toast = clone.querySelector('.toast');
-        
+
         toast.classList.add('text-white', `bg-${tipo}`);
         toast.querySelector('.bi').classList.add(`bi-${icons[tipo]}`);
         toast.querySelector('.msg').textContent = msg;
-        
+
         container.appendChild(clone);
         new bootstrap.Toast(toast, { delay: 4000 }).show();
         toast.addEventListener('hidden.bs.toast', () => toast.remove());
@@ -322,24 +336,45 @@ const Reservas = {
     initFormulario() {
         const form = Utils.$('formReserva');
         if (!form) return;
-        
+
         const fecha = Utils.$('fecha');
         if (fecha) fecha.min = fecha.value = new Date().toISOString().split('T')[0];
-        
-        ['hora_inicio', 'hora_fin'].forEach(id => {
-            Utils.$(id)?.addEventListener('change', () => {
-                const hi = Utils.$('hora_inicio')?.value, hf = Utils.$('hora_fin')?.value;
-                const info = Utils.$('info-duracion'), txt = Utils.$('duracion-texto');
-                if (hi && hf && Validador.ordenValido(hi, hf)) {
-                    const d = Validador.duracion(hi, hf);
-                    if (d.valido && info && txt) {
-                        txt.textContent = `Duración: ${Utils.formatearDuracion(d.duracion)}`;
-                        info.style.display = 'block';
-                    }
-                }
+
+        // Llenar selectores de hora
+        const horaInicio = Utils.$('hora_inicio');
+        const horaFin = Utils.$('hora_fin');
+
+        if (horaInicio && horaFin) {
+            const opciones = Utils.generarOpcionesHora();
+
+            opciones.forEach(opt => {
+                const optInicio = document.createElement('option');
+                optInicio.value = opt.valor;
+                optInicio.textContent = opt.texto;
+                horaInicio.appendChild(optInicio);
+
+                const optFin = document.createElement('option');
+                optFin.value = opt.valor;
+                optFin.textContent = opt.texto;
+                horaFin.appendChild(optFin);
             });
-        });
-        
+
+            // Event listeners para mostrar duración
+            ['hora_inicio', 'hora_fin'].forEach(id => {
+                Utils.$(id)?.addEventListener('change', () => {
+                    const hi = Utils.$('hora_inicio')?.value, hf = Utils.$('hora_fin')?.value;
+                    const info = Utils.$('info-duracion'), txt = Utils.$('duracion-texto');
+                    if (hi && hf && Validador.ordenValido(hi, hf)) {
+                        const d = Validador.duracion(hi, hf);
+                        if (d.valido && info && txt) {
+                            txt.textContent = `Duración: ${Utils.formatearDuracion(d.duracion)}`;
+                            info.style.display = 'block';
+                        }
+                    }
+                });
+            });
+        }
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const datos = {
@@ -349,16 +384,19 @@ const Reservas = {
                 hora_inicio: Utils.$('hora_inicio')?.value + ':00',
                 hora_fin: Utils.$('hora_fin')?.value + ':00'
             };
-            
+
             const v = Validador.validar(datos);
             if (!v.valido) return Utils.toast(v.errores.join('. '), 'danger');
-            
+
             const res = await API.post(CONFIG.API.reservas, datos);
             if (res.success) {
                 bootstrap.Modal.getInstance(Utils.$('modalReserva'))?.hide();
                 Utils.toast('Reserva creada', 'success');
                 this.calendar?.refetchEvents();
                 form.reset();
+                // Restaurar opciones por defecto
+                if (horaInicio) horaInicio.selectedIndex = 0;
+                if (horaFin) horaFin.selectedIndex = 0;
             } else {
                 Utils.toast(res.message || 'Error', 'danger');
             }

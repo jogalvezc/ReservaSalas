@@ -86,11 +86,15 @@ $isAdmin = ($userRole === 'Administrador');
                     <div class="row">
                         <div class="col-6">
                             <label class="form-label">Inicio *</label>
-                            <input type="time" class="form-control" id="hora_inicio" step="1800" min="08:00" max="19:00" required>
+                            <select class="form-select" id="hora_inicio" required>
+                                <option value="">Seleccione hora</option>
+                            </select>
                         </div>
                         <div class="col-6">
                             <label class="form-label">Fin *</label>
-                            <input type="time" class="form-control" id="hora_fin" step="1800" min="08:00" max="19:00" required>
+                            <select class="form-select" id="hora_fin" required>
+                                <option value="">Seleccione hora</option>
+                            </select>
                         </div>
                     </div>
                     <div class="alert alert-info py-2 mt-3" id="info-duracion" style="display:none">
